@@ -1,0 +1,446 @@
+/* Start Variables */
+:root {
+    --main-color : #244c67; /*315c58*/ /*dark Mode e2ede6*/
+    --second-color : #299d82; /*56877c*/ /*dark Mode for cards 23312d*/
+    --background-color : #f6f8f5; /*f5f7f3*//*dark Mode 182321*/
+    --button-color : #ffaf46; /*dcece4*/ /*dark Mode 83b7a5 ---- #f2b84b*/
+    --hover-button-color : #ee9118;
+}
+/* End Variables */
+
+/* Start Global Rules */
+* {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+}
+body {
+    font-family: "Open Sans", sans-serif;
+}
+
+.parent {
+    background-color : aqua;
+}
+.container {
+    padding : 0px 15px;
+    margin-right : auto;
+    margin-left: auto;
+}
+
+/* Small Screen */
+@media(min-width: 768px){
+    .container {
+        width : 750px;
+    }
+}
+
+/* Medium Screen */
+@media(min-width: 992px){
+    .container {
+        width : 970px;
+    }
+}
+
+/* large Screen */
+@media(min-width: 1200px){
+    .container {
+        width : 1170px;
+    }
+}
+/* End Global Rules */
+/* Start Header*/
+.header {
+    /*padding : 20px;*/
+}
+.header .container {
+    display : flex;
+    flex-direction: row;
+    justify-content : space-between;
+    align-items: center;
+}
+.header .container .logo {
+    width: 60px;
+}
+.header .container .account a {
+    text-decoration : none;
+    color : black;
+    transition : 0.3s;
+    margin: 10px;
+}
+.header .container .account a .my-account, .log-out {
+    margin-right : 10px;
+    padding-right: 20px;
+}
+.header .container .account a .my-account {
+    position: relative;
+}
+.header .container .account a .my-account::after {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f2bd";
+    font-weight : 900;
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--main-color);
+}
+.header .container .account a .log-out {
+    position: relative;
+}
+.header .container .account a .log-out::after {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f2f5";
+    font-weight : 900;
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--main-color);
+}
+/* End Header*/
+/* Start Features */
+.features {
+    height : calc(100vh - 60px);
+    background-color: var(--background-color);
+}
+.features .container {
+    height : 100%;
+    display : flex;
+    justify-content : space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+@media(max-width: 767px){
+    .features .container {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content : center;
+    }
+    .features .container .feat {
+        margin: 15px;
+    }
+}
+.features .container .feat {
+    width : 300px;
+    height : 300px;
+    padding : 10px;
+    background-color: #aaf5dc;
+    text-align : center;
+    border-radius: 15px;
+}
+.features .container .feat a {
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height : 100%;
+}
+.features .container .feat a i {
+    color : var(--main-color); 
+    margin-top: 10px;
+}
+.features .container .feat a h3 {
+    margin: auto;
+    font-size: 30px;
+    color : var(--second-color);
+}
+/* End Features */
+
+/* Start my Vocabularies Section */
+.content {
+    min-height : calc(100vh - 60px);
+    background-color: var(--background-color);
+}
+.content .container {
+    height : 100%;
+    display : flex;
+    flex-direction: column;
+    justify-content : flex-start;
+    align-items: center;
+    padding: 25px 0px;
+}
+.content .container .vocabulary-controls {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+@media(max-width: 576px) {
+    .content .container .vocabulary-controls {
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .content .container .vocabulary-controls form {
+        margin-bottom: 10px
+    }
+}
+.content .container .vocabulary-controls .search-box {
+    position: relative;
+}
+.content .container .vocabulary-controls .search-box::before {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f002";
+    font-weight : 900;
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--main-color);
+}
+.content .container .vocabulary-controls .search-box input {
+    outline : none;
+    border : none;
+    border-radius: 10px;
+    width : 200px;
+    padding : 7px 7px 7px 30px;
+    border : 1px solid #ccc;
+    font-size: 17px;
+    transition: width 0.5s;
+}
+.content .container .vocabulary-controls .search-box input:focus {
+    width : 250px;
+    outline :1px solid #aaa;
+}
+.content .container .vocabulary-controls .search-box input:focus::placeholder {
+    opacity : 0;
+}
+.content .container .vocabulary-controls .filter-box {
+    position : relative;
+}
+.content .container .vocabulary-controls .filter-box::after {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f0b0";
+    font-weight : 900;
+    position: absolute;
+    color: var(--main-color);
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.content .container .vocabulary-controls .filter-box select {
+    padding: 4px;
+    border-radius: 5px;
+    margin-right: 5px;
+}
+.content .container .vocabulary-controls .filter-box input {
+    padding: 5px 25px 5px 7px;
+    border-radius: 5px;
+    background-color: var(--button-color);
+    transition: 0.3s;
+    cursor: pointer;
+}
+.content .container .vocabulary-controls .filter-box input:hover {
+    background-color: var(--hover-button-color);
+}  
+.content .container .vocabulary-controls .sort-box {
+    padding : 5px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+}
+.content .container .vocabulary-controls .sort-box .a-to-z a {
+    display: relative;
+}
+.content .container .vocabulary-controls .sort-box .a-to-z {
+    padding: 1px;
+    margin-right: 10px; 
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    background-color: var(--button-color);
+    border-radius: 5px;
+    cursor: pointer;
+    outline: none;
+    border: none;
+}
+.content .container .vocabulary-controls .sort-box .a-to-z a span::before {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f15d";
+    font-weight : 900;
+    position: absolute;
+    color: var(--main-color);
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size : larger;
+}
+.content .container .vocabulary-controls .sort-box .z-to-a {
+    padding: 1px;
+    margin-right: 10px;
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    background-color: var(--button-color);
+    border-radius: 5px;
+    cursor: pointer;
+    outline: none;
+    border: none;
+}
+.content .container .vocabulary-controls .sort-box .z-to-a a span::after {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\f15e";
+    font-weight : 900;
+    position: absolute;
+    color: var(--main-color);
+    right: 49px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size : larger;
+}
+.content .container .vocabulary-controls .sort-box .a-to-z:hover {
+    background-color: var(--hover-button-color);
+}
+.content .container .vocabulary-controls .sort-box .z-to-a:hover {
+    background-color: var(--hover-button-color);
+}
+.content .container a {
+    text-decoration: none;
+    margin-top: 30px;
+}
+.content .container a .add {
+    background-color: var(--main-color)/* #4b93ff*/;
+    padding: 10px;
+    padding-left: 30px;
+    border-radius: 20px;
+    color: white;
+    font-weight: bold;
+    position: relative;
+}
+.content .container a .add::before {
+    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    content : "\2b";
+    font-weight : 900;
+    position: absolute;
+    color: white;
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size : larger;
+}
+.content .container .all-cards {
+    width: 100%;
+    margin: 35px;
+    perspective: 3000px;;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+@media(max-width: 576px) {
+    .content .container .all-cards {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
+.content .container .all-cards .card {
+    width: 250px;
+    height: 315px;
+    background: aqua;
+    border-radius: 15px;
+    transition: transform 0.8s;
+    border: 1px solid black; 
+    transform-style: preserve-3d;
+    position: relative;
+    margin: 30px;
+}
+.content .container .all-cards .card:focus {
+    transform : rotateY(180deg);
+}
+.content .container .all-cards .card .front-page, .back-page {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    backface-visibility: hidden;
+    text-align: center;
+    padding: 10px 5px;
+}
+.content .container .all-cards .card .front-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.content .container .all-cards .card .front-page .info {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.content .container .all-cards .card .front-page .level {
+    font-size: 15px;
+}
+.content .container .all-cards .card .front-page .icon {
+    font-size: 20px;
+    margin-right: 5px;
+    cursor: pointer;
+}
+.content .container .all-cards .card .front-page .level span {
+    color : white;
+    background-color: green;
+    border-radius: 5px;
+    padding: 3px 4px;
+}
+.content .container .all-cards .card .front-page h2 {
+    font-size: 22px;
+}
+.content .container .all-cards .card .front-page .example {
+    width: 100%;
+    text-align: left;
+}
+.content .container .all-cards .card .front-page .example p {
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.4;;
+}
+.content .container .all-cards .card .front-page .others {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%
+}
+.content .container .all-cards .card .front-page .others .action-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    font-size : 15px;
+    width: 100%;
+}
+.content .container .all-cards .card .front-page .others .action-buttons .edit, .delete {
+    border-radius: 5px;
+    font-size : 15px;
+    padding: 4px;
+    transition: 0.5s;
+}
+.content .container .all-cards .card .front-page .others .action-buttons .edit {
+    background-color: #fcaa2f;
+    margin-right: 10px;
+    cursor: pointer;
+}
+.content .container .all-cards .card .front-page .others .action-buttons .edit:hover {
+    background-color: #d58a1a;
+}
+.content .container .all-cards .card .front-page .others .action-buttons .delete {
+    background-color: #ff2323;
+    cursor: pointer;
+}
+.content .container .all-cards .card .front-page .others .action-buttons .delete:hover {
+    background-color: #e30101;
+}
+.content .container .all-cards .card .back-page {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+/* End my Vocabularies Section */

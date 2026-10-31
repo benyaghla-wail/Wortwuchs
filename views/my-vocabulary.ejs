@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vocabulary</title>
+    <!--Main CSS File-->
+    <link rel="stylesheet"  href="css/main.css">
+    <!--Render All Elements Normally-->
+    <link rel="stylesheet"  href="css/normalize.css">
+    <!--Font Awesome Librrary-->
+    <link rel="stylesheet" href="css/all.min.css">
+    <!--Google Fonts "Open Sans"-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!--Start Header-->
+    <div class="header">
+        <div class="container"> 
+            <img class="logo" src="images/logo.png" alt="">
+            <div class="account"> 
+                <a href="/myaccount"> 
+                    <span class="my-account">My Account</span> 
+                </a>
+                <a href="/log-out">
+                    <span class="log-out">Log out</span>
+                </a> 
+            </div>
+        </div>
+    </div>    
+    <!--End Header-->
+    
+    <!--Start Section-->
+    <div class="content">
+        <div class="container">
+            <div class="vocabulary-controls">
+                <form action="/search" class="search-box">
+                    <input type="search" placeholder="Search by word!">
+                </form>                                       
+                <form action="/filter" class="filter-box">
+                    <select name="level" id="levels">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <input type="button" value="Filter">
+                </form>
+                <div class="sort-box">
+                    <div class="a-to-z">
+                        <a href="/sort">
+                            <input type="text" name="sorting-way" value="A-To-Z" disabled hidden >
+                            <!-- Icon of A-To-Z -->
+                            <span></span>
+                        </a>
+                    </div>
+                    <div class="z-to-a">
+                        <a href="/sort">
+                            <input type="text" name="sorting-way" value="Z-To-A" disabled hidden >
+                            <!-- Icon of Z-To-A -->
+                            <span></span>
+                        </a>
+                    </div>
+                    <span>Sort</span>
+                </div>
+            </div>
+            <a href="/new"><span class="add">Add a new Word</span></a>
+            <div class="all-cards">
+                <% for(let i=0; i<item.length; i++) { %>
+                <div class="card">
+                    <div class="front-page">
+                        <div class="info">
+                            <div class="level">Level: <span><%= item[i].difficulty.toUpperCase() %></span></div>
+                            <span class="icon"><i class="fa-solid fa-rotate"></i></span>
+                        </div>
+                        <h2 class="word"><%= item[i].word %></h2>
+                        <div class="example">
+                            <span>Example</span>
+                            <p><%= item[i].example_sentence %></p>
+                        </div>
+                        
+                        <div class="others">
+                            <!-- <span> Date </span> i have deleted this span, because i think that the date it's not important for here! -->
+                            <div class="action-buttons">
+                                <form action="/new" method="get">
+                                    <input type="text" name="updatedItemId" value="<%= item[i].id %>" hidden>
+                                    <span class="edit">Edit</span>
+                                </form>
+                                <form action="/delete" method="post">
+                                    <input type="text" name="deletedItemId" value="<%= item[i].id %>" hidden>
+                                    <span class="delete">Delete</span>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="back-page">
+                        <h2><%= item[i].meaning %></h2>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    <!--End Section-->
+</body>
+</html> 
