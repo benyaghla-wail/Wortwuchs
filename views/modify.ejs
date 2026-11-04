@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vocabulary</title>
+    <!--Main CSS File-->
+    <link rel="stylesheet"  href="/css/main.css">
+    <!--Render All Elements Normally-->
+    <link rel="stylesheet"  href="/css/normalize.css">
+    <!--Font Awesome Librrary-->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!--Google Fonts "Open Sans"-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!--Start Header-->
+    <div class="header">
+        <div class="container"> 
+            <img class="logo" src="/images/logo.png" alt="">
+            <div class="account"> 
+                <a href="/myaccount"> 
+                    <span class="my-account">My Account</span> 
+                </a>
+                <a href="/log-out">
+                    <span class="log-out">Log out</span>
+                </a> 
+            </div>
+        </div>
+    </div>    
+    <!--End Header-->
+    
+    <!--Start Section-->
+    <div class="modify-content">
+        <div class="container">
+            <div class="data-box">
+                <div class="data-card">
+                    <% if (locals.item) { %>
+                    <form action="/edit" method="post">
+                        <div class="word-data">
+                            <label for="">Word:</label>
+                            <input type="text" class="hidden-input" name="word_id" value="<%= item.id%>" id="">
+                            <input type="text" name="word" value="<%= item.word%>" id="" required>
+                            <label for="levels">Level:</label>
+                            <select name="level" onchange="changeColor(this)" id="levels">
+                                <option value="easy" onclick="this.style.backgroundColor='aqua' ">Easy</option>
+                                <option value="medium" onclick="document.querySelector('select').style.backgroundColor= 'orange' " >Medium</option>
+                                <option value="hard" onclick="document.querySelector('select').style.backgroundColor = 'red'" >Hard</option>
+                            </select>
+                            <label for="">Meaning:</label>
+                            <input type="text" name="meaning" value="<%= item.meaning%>" id="" required>
+                            <label for="">Example:</label>
+                            <input type="text" name="example_sentence" value="<%= item.example_sentence%>" id="">
+                        </div>
+                        <input class="btn" onclick="this.form.requestSubmit()" type="button" value="Edit">
+                    </form>
+                    <% } else { %>
+                    <form action="/add" method="post">
+                        <div class="word-data">
+                            <label for="">Word:</label>
+                            <input type="text" name="word" id="" required>
+                            <label for="">Level:</label>
+                            <select name="level" onchange="changeColor(this)" id="">
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard" onclick="document.querySelector('select').style.backgroundColor = 'red'">Hard</option>
+                            </select>
+                            <label for="">Meaning:</label>
+                            <input type="text" name="meaning" id="" required>
+                            <label for="">Example:</label>
+                            <input type="text" name="example_sentence" id="">
+                        </div>
+                        <input class="btn" onclick="this.form.requestSubmit()" type="button" value="Add">
+                    </form>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--End Section-->
+
+
+    <% if (locals.item) { %>
+    <script>
+        // Ther are other (02) two solutions
+        /// (01) : using "?" like locals.item?.difficulty to check if item exists first
+        /// (02) : i can in my Express route pass "null" when there is no item      
+        if ("<%= locals.item.difficulty %>" == "easy" ) {
+            document.querySelector('select option[value= "easy"]').setAttribute("selected", true);
+            document.querySelector('select').style.backgroundColor = "green";
+        }
+        if ("<%= locals.item.difficulty %>" == "medium" ) {
+            document.querySelector('select option[value= "medium"]').setAttribute("selected", true);
+            document.querySelector('select').style.backgroundColor = "orange";
+        }
+        if ("<%= locals.item.difficulty %>" == "hard" ) {
+            document.querySelector('select option[value= "hard"]').setAttribute("selected", true);
+            document.querySelector('select').style.backgroundColor = "red";
+        }
+        // This function allows us to set the color of the select according to the selected option
+        // this will be executed in case you want to ### edit ### an existing word
+        function changeColor(select){
+            if(select.value === "easy"){
+                document.querySelector('select').style.backgroundColor = "green";
+            }
+            if(select.value === "medium"){
+                document.querySelector('select').style.backgroundColor = "orange";
+            }
+            if(select.value === "hard"){
+                document.querySelector('select').style.backgroundColor = "red";
+            }
+        }
+    </script>
+    <% } else { %>
+    <script>
+        // This function allows us to set the color of the select according to the selected option
+        // this will be executed in case you want to ### add ### an new word
+        function changeColor(select){
+            if(select.value === "easy"){
+                document.querySelector('select').style.backgroundColor = "green";
+            }
+            if(select.value === "medium"){
+                document.querySelector('select').style.backgroundColor = "orange";
+            }
+            if(select.value === "hard"){
+                document.querySelector('select').style.backgroundColor = "red";
+            }
+        }
+    </script>
+    <% }  %>
+</body>
+</html> 

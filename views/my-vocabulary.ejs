@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Vocabulary</title>
     <!--Main CSS File-->
-    <link rel="stylesheet"  href="css/main.css">
+    <link rel="stylesheet"  href="/css/main.css">
     <!--Render All Elements Normally-->
-    <link rel="stylesheet"  href="css/normalize.css">
+    <link rel="stylesheet"  href="/css/normalize.css">
     <!--Font Awesome Librrary-->
-    <link rel="stylesheet" href="css/all.min.css">
+    <link rel="stylesheet" href="/css/all.min.css">
     <!--Google Fonts "Open Sans"-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@
                 <div class="card">
                     <div class="front-page">
                         <div class="info">
-                            <div class="level">Level: <span><%= item[i].difficulty.toUpperCase() %></span></div>
+                            <div class="level">Level: <span id="itemId<%= item[i].id %>"><%= item[i].difficulty.toUpperCase() %></span></div>
                             <span class="icon"><i class="fa-solid fa-rotate"></i></span>
                         </div>
                         <h2 class="word"><%= item[i].word %></h2>
@@ -81,15 +81,15 @@
                         </div>
                         
                         <div class="others">
-                            <!-- <span> Date </span> i have deleted this span, because i think that the date it's not important for here! -->
+                            <!-- <span> Date </span> i have deleted this span, because i think that the date it's not important here! -->
                             <div class="action-buttons">
-                                <form action="/new" method="get">
-                                    <input type="text" name="updatedItemId" value="<%= item[i].id %>" hidden>
-                                    <span class="edit">Edit</span>
+                                <form action="/new/<%= item[i].id %>" method="get">
+                                    <!-- I can't use "this.form.submit" because span doesn't have a form property ;
+                                     another solution is : onclick="document.getElementById('//the form ID').submit"-->
+                                    <span class="edit" onclick="this.closest('form').requestSubmit()" >Edit</span>
                                 </form>
-                                <form action="/delete" method="post">
-                                    <input type="text" name="deletedItemId" value="<%= item[i].id %>" hidden>
-                                    <span class="delete">Delete</span>
+                                <form action="/delete/<%= item[i].id %>" method="post">
+                                    <span class="delete" onclick="this.closest('form').requestSubmit()" >Delete</span>
                                 </form>
                             </div>
                         </div>
@@ -103,5 +103,26 @@
         </div>
     </div>
     <!--End Section-->
+
+    // This code allows us to set the color of each displayed level according to the value of the difficulty 
+    <% if (locals.item) { %>
+    <script>
+       
+        <% for(let i=0 ; i < item.length; i++ ) {%>
+            
+            if ("<%= item[i].difficulty %>" == "easy" ){
+                document.getElementById("itemId" + "<%= item[i].id %>").style.backgroundColor = "green";
+            }
+            if ("<%= item[i].difficulty %>" == "medium" ){
+                document.getElementById("itemId" + "<%= item[i].id %>").style.backgroundColor = "orange";
+            }
+            if ("<%= item[i].difficulty %>" == "hard" ){
+                document.getElementById("itemId" + "<%= item[i].id %>").style.backgroundColor = "red";
+            }
+            
+        <% } %>
+    
+    </script>
+     <% } %>
 </body>
 </html> 

@@ -32,36 +32,49 @@ app.get("/my-vocabulary", async (req, res) => {
     res.render("my-vocabulary.ejs", {item : result.rows});
 });
 
+//////////// get the Modify page ////////////
+///// this rout will be executed when you want to add a new Word /////
+app.get("/new", (req, res) => {
+    res.render("modify.ejs");
+});
+///// This rout will be executed when you want to update a word, so you pass the words id using a rout parameter ///// 
+app.get("/new/:updatedItemId", async (req, res) => {
+    const updatedItemId = req.params.updatedItemId;
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE id = $1", [updatedItemId]);
+
+    res.render("modify.ejs", {item: result.rows[0]});
+}); 
+
 //////////// Add a new word ////////////
 app.post("/add", async (req, res)=>{
     const new_word = req.body.word;
-    const difficulty = req.body.difficulty;
+    const difficulty = req.body.level;
     const meaning = req.body.meaning;
     const example_sentence = req.body.example_sentence;
+    //const userID = req.user.id; // related to the authentication part to associated the new word to his user. 
     
-
-   await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence) VALUES ($1, $2, $3, $4)", [new_word, difficulty, meaning, example_sentence]);
-   res.redirect("myVocabularies");
+    await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence, user_id) VALUES ($1, $2, $3, $4, $5)", [new_word, difficulty, meaning, example_sentence, 1]);
+    res.redirect("/my-vocabulary");
 });
 
 //////////// Edit a word ////////////
 app.post("/edit", async (req, res) => {
     const wordID = req.body.word_id;
-    const editedWord = req.body.edited_word;
-    const editedDifficulty = req.body.edited_difficulty;
-    const editedMeaning = req.body.edited_meaning;
-    const editedExampleSentence = req.body.edited_example_sentence;
+    const editedWord = req.body.word;
+    const editedDifficulty = req.body.level;
+    const editedMeaning = req.body.meaning;
+    const editedExampleSentence = req.body.example_sentence;
     
     await db.query("UPDATE vocabulary_words SET word = $1, difficulty = $2, meaning = $3, example_sentence = $4 WHERE id = $5", [editedWord, editedDifficulty, editedMeaning, editedExampleSentence, wordID]);
-    res.redirect("myVocabularies");
+    res.redirect("/my-vocabulary");
 });
 
 //////////// Delete an existing word ////////////
-app.post("/delete", async (req, res) => {
-    const wordID = req.body.word_id;
+app.post("/delete/:deletedItemId", async (req, res) => {
+    const deletedItemId = req.params.deletedItemId ;
     
-    await db.query("DELETE FROM vocabulary_words WHERE id = $1", [wordID]); 
-    res.redirect("myVocabularies");
+    await db.query("DELETE FROM vocabulary_words WHERE id = $1", [deletedItemId]); 
+    res.redirect("/my-vocabulary");
 });
 
 app.listen(port, () => {
