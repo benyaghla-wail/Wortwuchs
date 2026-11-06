@@ -77,6 +77,46 @@ app.post("/delete/:deletedItemId", async (req, res) => {
     res.redirect("/my-vocabulary");
 });
 
+//////////// to get the word searched by the user ////////////
+app.post("/search", async (req, res) => {
+    const searchedWord = req.body.searchedWord ;
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE LOWER(word) LIKE '%' || $1 || '%' ", [searchedWord.toLowerCase()]);
+    
+    if(result.rows.length == 0) {
+        res.redirect("/my-vocabulary");
+    } else {
+        res.render("my-vocabulary.ejs", {item : result.rows});
+    }
+}); 
+
+//////////// to filter the words according to the selected level of difficulty by the user ////////////
+app.post("/filter", async (req, res) => {
+    const selectedDifficulty = req.body.level ;
+    //const userID = req.user.id; //related to the authentication part to filter the words that have the selected level according to the user.
+    
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE difficulty = $1 AND user_id=$2", [selectedDifficulty, 1]);
+    if(result.rows.length == 0) {
+        res.redirect("/my-vocabulary");
+    } else {
+        res.render("my-vocabulary.ejs", {item : result.rows});
+    }
+});
+
+//////////// to get the list of words (ordered / unordered) alphabetically.  ////////////
+app.post("/sort", async (req, res) => {
+    const value = req.body.sorting_way;
+    //const userID = req.user.id; //related to the authentication part to order the words that are associated to the user.
+    
+    if(value === "A-To-Z"){
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word ASC", [1]);
+        res.render("my-vocabulary.ejs", {item: result.rows});
+    } else {
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word DESC", [1]);
+        res.render("my-vocabulary.ejs", {item: result.rows});
+    }
+    
+});
+
 app.listen(port, () => {
     console.log("Server running on port : ", port);
 })

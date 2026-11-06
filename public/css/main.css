@@ -208,6 +208,17 @@ body {
 .content .container .vocabulary-controls .search-box input:focus::placeholder {
     opacity : 0;
 }
+.content .container .vocabulary-controls .search-box span {
+    padding: 6px;
+    border-radius: 5px;
+    background-color: var(--button-color);
+    transition: 0.3s;
+    border: 1px solid black;
+    cursor: pointer;
+}
+.content .container .vocabulary-controls .search-box span:hover {
+    background-color: var(--hover-button-color);
+}
 .content .container .vocabulary-controls .filter-box {
     position : relative;
 }
@@ -243,7 +254,7 @@ body {
     justify-content: space-between;
     align-items: center; 
 }
-.content .container .vocabulary-controls .sort-box .a-to-z a {
+.content .container .vocabulary-controls .sort-box .a-to-z form {
     display: relative;
 }
 .content .container .vocabulary-controls .sort-box .a-to-z {
@@ -259,7 +270,7 @@ body {
     outline: none;
     border: none;
 }
-.content .container .vocabulary-controls .sort-box .a-to-z a span::before {
+.content .container .vocabulary-controls .sort-box .a-to-z form span::before {
     font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
     content : "\f15d";
     font-weight : 900;
@@ -283,7 +294,7 @@ body {
     outline: none;
     border: none;
 }
-.content .container .vocabulary-controls .sort-box .z-to-a a span::after {
+.content .container .vocabulary-controls .sort-box .z-to-a form span::after {
     font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
     content : "\f15e";
     font-weight : 900;

@@ -36,31 +36,32 @@
     <div class="content">
         <div class="container">
             <div class="vocabulary-controls">
-                <form action="/search" class="search-box">
-                    <input type="search" placeholder="Search by word!">
+                <form action="/search" method="post" class="search-box">
+                    <input type="search" name="searchedWord" placeholder="Search by word!">
+                    <span onclick="this.closest('form').requestSubmit()">Search</span>
                 </form>                                       
-                <form action="/filter" class="filter-box">
+                <form action="/filter" method="post" class="filter-box">
                     <select name="level" id="levels">
                         <option value="easy">Easy</option>
                         <option value="medium">Medium</option>
                         <option value="hard">Hard</option>
                     </select>
-                    <input type="button" value="Filter">
+                    <input type="button" onclick="this.form.requestSubmit()" value="Filter">
                 </form>
                 <div class="sort-box">
                     <div class="a-to-z">
-                        <a href="/sort">
-                            <input type="text" name="sorting-way" value="A-To-Z" disabled hidden >
+                        <form action="/sort" method="post">
+                            <input type="text" name="sorting_way" value="A-To-Z"  hidden >
                             <!-- Icon of A-To-Z -->
-                            <span></span>
-                        </a>
+                            <span onclick="this.closest('form').requestSubmit()" ></span>
+                        </form>
                     </div>
                     <div class="z-to-a">
-                        <a href="/sort">
-                            <input type="text" name="sorting-way" value="Z-To-A" disabled hidden >
+                        <form action="/sort" method="post">
+                            <input type="text" name="sorting_way" value="Z-To-A"  hidden >
                             <!-- Icon of Z-To-A -->
-                            <span></span>
-                        </a>
+                            <span onclick="this.closest('form').requestSubmit()"></span>
+                        </form>
                     </div>
                     <span>Sort</span>
                 </div>
@@ -104,7 +105,7 @@
     </div>
     <!--End Section-->
 
-    // This code allows us to set the color of each displayed level according to the value of the difficulty 
+    <!-- This code allows us to set the color of each displayed level according to the value of the difficulty -->
     <% if (locals.item) { %>
     <script>
        
