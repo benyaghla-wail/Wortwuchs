@@ -554,3 +554,91 @@ select option[value= "hard"] {
 }
 
 /* End Modify page */
+
+/* Start Review page */
+.content .container .review-box {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.content .container .review-box .box {
+    width : 300px;
+    height : 300px;
+    padding : 10px;
+    margin: auto;
+    background-color: #aaf5dc;
+    text-align : center;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.content .container .review-box .box span {
+    font-size: 60px;
+    color: red;
+    font-weight: bold
+}
+.content .container .review-box .box  a {
+    text-decoration: none;
+    width: 85%;
+    font-size: 18px;
+    padding: 8px;
+    border-radius: 5px;
+    font-weight: bold;
+    color: white;
+    background-color: black;
+    border: none;
+    cursor: pointer;
+}
+.content .container .review-box .review-card {
+    margin:10px auto;
+    width : 280px;
+    height : 350px;
+    background-color: #d47f7f;
+    border-radius: 15px;
+    outline: 2px solid black ;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+.content .container .review-box .review-card form {
+    height: 80%;
+    text-align: center;
+}
+.content .container .review-box .review-card form .txt {
+    margin-bottom: 50px;
+}
+.content .container .review-box .review-card form .txt h2 {
+    font-size: 22px;
+    margin-bottom: 40px;
+}
+.content .container .review-box .review-card form .txt .answer {
+    width: 100%;
+    background-color: #f9f9f9;
+    font-size: 18px;
+    height: 38px;
+    padding: 10px;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    border-radius: 5px;
+    caret-color: Black; 
+}
+.content .container .review-box .review-card form .btn {
+    width: 50%;
+    font-size: 20px;
+    padding: 5px;
+    border-radius: 5px;
+    font-weight: bold;
+    background-color: #2196f3;
+    border: none;
+    cursor: pointer;
+}
+.content .container .review-box .review-card form span {
+    display: block;
+    margin-top: 60px;
+    font-size: 13px;
+}
+/* End Review page */

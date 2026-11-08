@@ -17,6 +17,10 @@ const db = new pg.Client({
 })
 db.connect();
 
+let currentWord = "";
+let currentIndex = 0;
+let reviewType = "";
+
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(express.static("public"));
 
@@ -32,11 +36,12 @@ app.get("/my-vocabulary", async (req, res) => {
     res.render("my-vocabulary.ejs", {item : result.rows});
 });
 
-//////////// get the Modify page ////////////
+//////////// Get the Modify page ////////////
 ///// this rout will be executed when you want to add a new Word /////
 app.get("/new", (req, res) => {
     res.render("modify.ejs");
 });
+
 ///// This rout will be executed when you want to update a word, so you pass the words id using a rout parameter ///// 
 app.get("/new/:updatedItemId", async (req, res) => {
     const updatedItemId = req.params.updatedItemId;
@@ -45,6 +50,46 @@ app.get("/new/:updatedItemId", async (req, res) => {
     res.render("modify.ejs", {item: result.rows[0]});
 }); 
 
+//////////// Get the Review page ////////////
+app.get("/review", async (req, res) => {
+    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+    
+    //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ", [1]);
+    const totalWords = result.rows.length;
+    
+    res.render("review.ejs", {total: totalWords});
+});
+
+//////////// for the scheduled review  ////////////
+app.get("/scheduled-review", async (req, res) => {
+    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+    currentWord = "";
+    currentIndex = 0;
+    reviewType = "scheduled";
+
+    //This query allows us to retrieve all the due words that need to be reviewed 
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ORDER BY next_review_at ASC", [1]);
+    const totalWords = result.rows.length;
+    currentWord = result.rows[0].word;
+    
+    res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+});
+
+//////////// for the free review  ////////////
+app.get("/free-review", async (req, res) => {
+    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+    currentWord = "";
+    currentIndex = 0;
+    reviewType = "free";
+
+    //This query allows us to retrieve all the words to be reviewed 
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ", [1]);
+    const totalWords = result.rows.length;
+    currentWord = result.rows[0].word;
+    
+    res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+});
 //////////// Add a new word ////////////
 app.post("/add", async (req, res)=>{
     const new_word = req.body.word;
@@ -115,6 +160,35 @@ app.post("/sort", async (req, res) => {
         res.render("my-vocabulary.ejs", {item: result.rows});
     }
     
+});
+
+//////////// to check the answer and update words level difficulty  ////////////
+app.post("/check", async (req, res) => {
+    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+    const answer = req.body.answer;
+    // check answer
+    ///// Instructions /////
+
+    //This condition allows us to know which type of review the user practice, so that we know which vocabulary list we get it.  
+    let result = [];
+    if(reviewType === "scheduled"){
+        result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ORDER BY next_review_at ASC", [1]);
+    } else {
+        result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ", [1]);
+    }
+    const totalWords = result.rows.length;
+    const allVocabulary = result.rows;
+
+    //// get the index of the current word
+    currentIndex = allVocabulary.findIndex((item) => item.word == currentWord);
+    const nextIndex = currentIndex + 1;
+    
+    if(nextIndex < allVocabulary.length){
+        currentWord = allVocabulary[nextIndex].word;
+        res.render("review.ejs", {item: allVocabulary[nextIndex], total: totalWords, number: nextIndex + 1});
+    } else {
+        res.render("review.ejs", {item: "You have finished the review session!", end : true});
+    }
 });
 
 app.listen(port, () => {

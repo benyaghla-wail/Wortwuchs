@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vocabulary</title>
+    <!--Main CSS File-->
+    <link rel="stylesheet"  href="/css/main.css">
+    <!--Render All Elements Normally-->
+    <link rel="stylesheet"  href="/css/normalize.css">
+    <!--Font Awesome Librrary-->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!--Google Fonts "Open Sans"-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!--Start Header-->
+    <div class="header">
+        <div class="container"> 
+            <img class="logo" src="/images/logo.png" alt="">
+            <div class="account"> 
+                <a href="/myaccount"> 
+                    <span class="my-account">My Account</span> 
+                </a>
+                <a href="/log-out">
+                    <span class="log-out">Log out</span>
+                </a> 
+            </div>
+        </div>
+    </div>    
+    <!--End Header-->
+    
+    <!--Start Content-->
+    <div class="content">
+        <div class="container">
+            <div class="review-box">
+                
+                <% if (locals.item) { %>
+                <div class="review-card">
+                    <form action="/check" method="post">
+                        <div class="txt">
+                            <% if(locals.end) { %>
+                            <h2><%= item %></h2>
+                            <% } else { %>
+                            <h2 class="word"><%= item.word %></h2>
+                            <input type="text" name="answer" class="answer" placeholder="It's meaning!!" id="" required>
+                            <% } %>
+                        </div>
+                        <% if(locals.end) { %>
+                        <input type="button" class="btn" value="Finish" >
+                        <% } else { %>
+                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Check">
+                        <span><%= locals.number %> from <%= locals.total %></span>
+                        <% } %>
+                    </form>
+                </div>
+                <% } else { %>
+                <div class="box">
+                    <span><%= locals.total %></span> due today!
+                    <a href="/scheduled-review">Start Scheduled Review</a>
+                    <a href="/free-review">Start free Review</a>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    
+    <!--End Content-->
+</body>
+</html> 
