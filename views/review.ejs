@@ -49,7 +49,7 @@
                             <% } %>
                         </div>
                         <% if(locals.end) { %>
-                        <input type="button" class="btn" value="Finish" >
+                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Finish" >
                         <% } else { %>
                         <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Check">
                         <span><%= locals.number %> from <%= locals.total %></span>
@@ -59,14 +59,17 @@
                 <% } else { %>
                 <div class="box">
                     <span><%= locals.total %></span> due today!
+                    <% if(total === 0) { %>
+                    <a>No due words available!</a>
+                    <% } else { %>
                     <a href="/scheduled-review">Start Scheduled Review</a>
+                    <% } %>
                     <a href="/free-review">Start free Review</a>
                 </div>
                 <% } %>
             </div>
         </div>
     </div>
-    
     <!--End Content-->
 </body>
 </html> 
