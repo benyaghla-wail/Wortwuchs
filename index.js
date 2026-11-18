@@ -56,7 +56,7 @@ app.get("/review", async (req, res) => {
     //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
     
     //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ", [1]);
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
     const totalWords = result.rows.length;
     
     res.render("review.ejs", {total: totalWords});
@@ -71,7 +71,7 @@ app.get("/scheduled-review", async (req, res) => {
     finishedReview = false;
 
     //This query allows us to retrieve all the due words that need to be reviewed 
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ORDER BY next_review_at ASC", [1]);
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [1]);
     const totalWords = result.rows.length;
     currentWord = result.rows[0].word;
     
@@ -93,6 +93,7 @@ app.get("/free-review", async (req, res) => {
     
     res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
 });
+
 //////////// Add a new word ////////////
 app.post("/add", async (req, res)=>{
     const new_word = req.body.word;
@@ -177,7 +178,7 @@ app.post("/check", async (req, res) => {
             const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND word = $2", [1, currentWord]);
             const currentWordId = response.rows[0].id;
             //Save review results. 
-            if(answer.toLowerCase() === currentWord.toLocaleLowerCase()){
+            if(answer.toLowerCase() === response.rows[0].meaning.toLocaleLowerCase()){
                 correct= "true";
                 await db.query("INSERT INTO review_attempts(result, vocabulary_word_id) VALUES($1, $2)", [correct, response.rows[0].id]);
             } else {
@@ -195,7 +196,7 @@ app.post("/check", async (req, res) => {
         //This condition allows us to know which type of review the user practice, so that we know which vocabulary list we get it.  
         let result = [];
         if(reviewType === "scheduled"){
-            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at <= CURRENT_TIMESTAMP ORDER BY next_review_at ASC ", [1]);
+            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC ", [1]);
         } else {
             result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC ", [1]);
         }
@@ -216,6 +217,54 @@ app.post("/check", async (req, res) => {
     } else {
         res.redirect("/review");
     }
+});
+
+//////////// Get the Dashboard page  ////////////
+app.get("/dashboard", async (req, res) => {
+    //const userID = req.user.id; // related to the authentication part to retrieve all the words added by the user.
+    //Get all collected vocabulary
+    const result_all = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [1]);
+    //Get due words for review
+    const result_due = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
+    //Get the accuracy in the last 15 days
+    const result_accuracy = await db.query("SELECT * FROM vocabulary_words INNER JOIN review_attempts ON vocabulary_words.id = review_attempts.vocabulary_word_id WHERE user_id = $1 AND reviewed_at >= CURRENT_TIMESTAMP - interval '15 days'",[1]);
+    const accuracy = calculateAccuracy(result_accuracy.rows);
+    //Get overdue words
+    const result_overdue = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) ", [1]);
+    //Get the percentage of each difficulty level
+    const levels_stats = calculateLevelsStatistics(result_all.rows);
+    //Get the upcoming reviews for 'tomorrow', 'in 2 days', and 'in 3 days'
+    const result_rev_tomorrow = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '1 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day'", [1]);
+    const result_rev_2days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day'", [1]);
+    const result_rev_3days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '4 day'", [1]);
+    
+    if(result_overdue.rows.length === 0){
+        res.render("dashboard.ejs", 
+            {
+                totalWords : result_all.rows.length,
+                dueWords : result_due.rows.length,
+                accuracy : accuracy,
+                overdueWords : result_overdue.rows.length,
+                levels : levels_stats,
+                reviewTomorrow : result_rev_tomorrow.rows.length,
+                review2days : result_rev_2days.rows.length,
+                review3days: result_rev_3days.rows.length,
+            }
+        );
+    } else {
+        res.render("dashboard.ejs", 
+            {
+                totalWords : result_all.rows.length,
+                dueWords : result_due.rows.length,
+                accuracy : accuracy,
+                levels : levels_stats,
+                reviewTomorrow : result_rev_tomorrow.rows.length,
+                review2days : result_rev_2days.rows.length,
+                review3days: result_rev_3days.rows.length,
+            }
+        );
+    }
+    
 });
 
 //////////// This function update the difficulty level according to the test result of the user ////////////
@@ -254,6 +303,48 @@ function getReviewInterval(difficulty){
     }
 }
 
+//////////// This function returns the accuracy of the correct answers ////////////
+function calculateAccuracy(data){
+    let correctAnswers = 0;
+    let accuracy ;
+    
+    for(let i=0; i < data.length; i++){
+        if(data[i].result){
+            correctAnswers++;
+        }
+    }
+    accuracy = (correctAnswers/data.length) * 100;
+    return Math.round(accuracy);
+}
+
+//////////// This function returns un array of three objects, each object each an level and contain its own statistics  ////////////
+function calculateLevelsStatistics(data){
+    function Level(number, percentage){
+        this.number = number;
+        this.percentage = percentage;
+    }
+    let levels = []; 
+    let easyNumber = 0;
+    let mediumNumber = 0;
+    let hardNumber = 0;
+    
+    for(let i=0; i < data.length; i++){
+        if(data[i].difficulty === "easy"){
+            easyNumber ++;
+        }
+        if(data[i].difficulty === "medium"){
+            mediumNumber ++;
+        }
+        if(data[i].difficulty === "hard"){
+            hardNumber ++;
+        }
+    }
+    let easy = new Level(easyNumber, Math.round((easyNumber/data.length)*100));
+    let medium = new Level(mediumNumber, Math.round((mediumNumber/data.length)*100));
+    let hard = new Level(hardNumber, Math.round((hardNumber/data.length) * 100));
+    levels = [easy, medium, hard];
+    return levels;
+}
 app.listen(port, () => {
     console.log("Server running on port : ", port);
 })

@@ -642,3 +642,179 @@ select option[value= "hard"] {
     font-size: 13px;
 }
 /* End Review page */
+/* Start Dashboard page */
+.dashboard {
+    min-height : calc(100vh - 60px);
+    background-color: var(--background-color);
+    padding: 10px;
+}
+.dashboard .container {}
+.dashboard .container .overview-section {
+    text-align: center;
+    margin: 30px 0px;
+}
+.dashboard .container .overview-section h2 {
+    font-size: 40px;
+    letter-spacing: 0.8px;
+    border: 3px solid black;
+    width: fit-content;
+    margin: 0 auto 30px ;
+    padding: 10px 15px;
+}
+.dashboard .container .overview-section .cards-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+@media(max-width: 768px){
+    .dashboard .container .overview-section .cards-wrapper {
+        flex-direction: column;
+    }
+}
+
+.dashboard .container .overview-section .cards-wrapper .stat-card {
+    width: 310px;
+    height: 200px;
+    padding: 10px;
+    background-color: #aaf5dc;
+    text-align: center;
+    border-radius: 15px;   
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start; 
+    margin-bottom: 40px;
+    transition: 0.5s;
+}
+@media(max-width: 575px){
+    .dashboard .container .overview-section .cards-wrapper {
+        width: 100%;
+    }
+    .dashboard .container .overview-section .cards-wrapper .stat-card {
+        width: 90%;
+    }
+}
+.dashboard .container .overview-section .cards-wrapper .overdue {
+    background-color: #fc5c5c;
+}
+.dashboard .container .overview-section .cards-wrapper .stat-card div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+.dashboard .container .overview-section .cards-wrapper .stat-card div i {
+    font-size: 30px;
+    color: var(--main-color);
+}
+.dashboard .container .overview-section .cards-wrapper .stat-card div span {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+}
+.dashboard .container .overview-section .cards-wrapper .stat-card > span {
+    font-size: 50px;
+    font-weight: bold;
+}
+.dashboard .container .overview-section .cards-wrapper .stat-card p {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+}
+.dashboard .container .vocabulary-difficulty {
+    text-align: center;
+    margin: 30px 0px;
+}
+.dashboard .container .vocabulary-difficulty h2 {
+    font-size: 40px;
+    letter-spacing: 0.8px;
+    border: 3px solid black;
+    width: fit-content;
+    margin: 0 auto 30px ;
+    padding: 10px 15px;
+}
+.dashboard .container .vocabulary-difficulty .levels {
+    padding: 10px;
+    width: 500px;
+    margin: auto;
+}
+@media(max-width: 568px){
+    .dashboard .container .vocabulary-difficulty .levels {
+        width: 100%;
+    }
+}
+.dashboard .container .vocabulary-difficulty .levels .level-box {
+    width: 100%;
+    margin-bottom: 30px;
+}
+.dashboard .container .vocabulary-difficulty .levels .level-box .info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.dashboard .container .vocabulary-difficulty .levels .level-box .info span {
+    font-size: 20px
+}
+.dashboard .container .vocabulary-difficulty .levels .level-box .prog {
+    height: 10px;
+    width: 100%;
+    background-color: #eee;
+    border-radius: 10px;
+    position: relative
+}
+.dashboard .container .vocabulary-difficulty .levels .level-box .prog span {
+    position: absolute;
+    height: 100%;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+}
+.dashboard .container .upcoming-reviews {
+    text-align: center;
+    margin: 30px 0px;
+}
+.dashboard .container .upcoming-reviews h2 {
+    font-size: 40px;
+    letter-spacing: 0.8px;
+    border: 3px solid black;
+    width: fit-content;
+    margin: 0 auto 30px ;
+    padding: 10px 15px;
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper {
+    padding: 10px;
+    width: 500px;
+    margin: auto;
+    
+}
+@media(max-width: 568px){
+    .dashboard .container .upcoming-reviews .reviews-wrapper {
+        width: 100%;
+    }
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box:not(:last-child) {
+    border-bottom: 1px solid black;
+    margin-bottom: 20px;
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box .date {
+    text-align: left;
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box .date h4 {
+    margin: 0;
+    font-size: 20px;
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box .date p {
+    font-size: 15px;
+    color: grey;
+}
+.dashboard .container .upcoming-reviews .reviews-wrapper .review-box span {
+    font-size: 20px;
+    font-weight: bold;
+}
+/* End Dashboard page */

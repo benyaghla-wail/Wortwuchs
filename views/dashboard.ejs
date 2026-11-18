@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vocabulary</title>
+    <!--Main CSS File-->
+    <link rel="stylesheet"  href="/css/main.css">
+    <!--Render All Elements Normally-->
+    <link rel="stylesheet"  href="/css/normalize.css">
+    <!--Font Awesome Librrary-->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!--Google Fonts "Open Sans"-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!--Start Header-->
+    <div class="header">
+        <div class="container"> 
+            <img class="logo" src="/images/logo.png" alt="">
+            <div class="account"> 
+                <a href="/myaccount"> 
+                    <span class="my-account">My Account</span> 
+                </a>
+                <a href="/log-out">
+                    <span class="log-out">Log out</span>
+                </a> 
+            </div>
+        </div>
+    </div>    
+    <!--End Header-->
+    
+    <!--Start Content-->
+    <div class="dashboard">
+        <div class="container">
+            <div class="overview-section">
+                <h2>Overview</h2>
+                <div class="cards-wrapper">
+                    <div class="stat-card">
+                        <div>
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Total words</span>
+                        </div>
+                        <span><%= locals.totalWords%></span>
+                        <p>Vocabulary collected</p>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <i class="fa-solid fa-clock"></i>
+                            <span>Due words</span>
+                        </div>
+                        <span><%= locals.dueWords%></span>
+                        <p>Ready for review</p>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>Accuracy</span>
+                        </div>
+                        <span><%= locals.accuracy %>%</span>
+                        <p>Last 15 days</p>
+                    </div>
+                    <!-- This div will be displayed if there are any overdue words -->
+                    <% if(locals.overdueWords) { %>
+                    <div class="stat-card overdue">
+                        <div>
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>Overdue Words</span>
+                        </div>
+                        <span><%= locals.overdueWords %></span>
+                        <p>Every review counts!</p>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+            <div class="vocabulary-difficulty">
+                <h2>Vocabulary by difficulty</h2>
+                <div class="levels">
+                    <div class="level-box">
+                        <div class="info">
+                            <span>Easy</span>
+                            <span><%= locals.levels[0].number %> words - <%= locals.levels[0].percentage %>%</span>
+                        </div>
+                        <div class="prog">
+                            <span style="width: 48%; background-color: green;"></span>
+                        </div>
+                    </div>
+                    <div class="level-box">
+                        <div class="info">
+                            <span>Medium</span>
+                            <span><%= locals.levels[1].number %> words - <%= locals.levels[1].percentage %>%</span>
+                        </div>
+                        <div class="prog">
+                            <span style="width: 34%; background-color: orange;"></span>
+                        </div>
+                    </div>
+                    <div class="level-box">
+                        <div class="info">
+                            <span>Hard</span>
+                            <span><%= locals.levels[2].number %> words - <%= locals.levels[2].percentage %>%</span>
+                        </div>
+                        <div class="prog">
+                            <span style="width: 13%; background-color: red;"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="upcoming-reviews">
+                <h2>Upcoming reviews</h2>
+                <div class="reviews-wrapper">
+                    <div class="review-box">
+                        <div class="date">
+                            <h4>Tomorrow</h4>
+                            <p>Words scheduled</p>
+                        </div>
+                        <span><%= locals.reviewTomorrow %> Words</span>
+                    </div>
+                    <div class="review-box">
+                        <div class="date">
+                            <h4>In 2 days</h4>
+                            <p>Words scheduled</p>
+                        </div>
+                        <span><%= locals.review2days %> Words</span>
+                    </div>
+                    <div class="review-box">
+                        <div class="date">
+                            <h4>In 3 days</h4>
+                            <p>Words scheduled</p>
+                        </div>
+                        <span><%= locals.review3days %> Words</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--End Content-->
+</body>
+</html> 
