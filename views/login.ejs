@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vocabulary</title>
+    <!--Main CSS File-->
+    <link rel="stylesheet"  href="/css/main.css">
+    <!--Render All Elements Normally-->
+    <link rel="stylesheet"  href="/css/normalize.css">
+    <!--Font Awesome Librrary-->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!--Google Fonts "Open Sans"-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="authentication">
+        <div class="auth-container">
+                <div class="login">
+                    <form action="/login" method="post">
+                        <div class="data-box">
+                            <label for="">Email</label>
+                            <input type="email" name="email" id="">
+                            <label for="Password">Password</label>
+                            <input type="password" name="password" id="">
+                        </div>
+                        <input class="btn" type="button" onclick="this.form.requestSubmit()" value="Log in">
+                        <!-- <span>Or</span> -->
+                        <input class="google-btn" type="button" value="Log in with Google">
+                        <p>Don't have an account ? <span onclick="turnRegisterPage()">Sign up</span></p>
+                    </form>
+                </div>
+                <div class="register">
+                    <form action="/register" method="post">
+                        <div class="data-box">
+                            <label for="">Email</label>
+                            <input type="email" name="email" id="">
+                            <label for="Password">Password</label>
+                            <input type="password" name="password" id="">
+                            <label for="">Confirm password</label>
+                            <input type="password" name="confirmPassword" id="">
+                        </div>
+                        <input class="btn" type="button" onclick="this.form.requestSubmit()" value="Sign up">
+                        <span>Or</span>
+                        <input class="google-btn" type="button" value="Sign up with Google">
+                        <p>Already have an account ? <span onclick="turnLoginPage()"> Log in </span></p>
+                    </form>
+                </div>
+                <!-- The cover that contains texts for "Log in" and "Sign up" sections -->
+                <div class="txt-page">
+                    
+                    <div class="register-face">
+                        <div class="txt-box">
+                            <h1>Grow with Wortwuchs</h1>
+                            <h3>Every great journey begins with a word.</h3>
+                            <p>Join Wurtwuchs today and turn your passion for learning into real progress. Your learning journey starts here!</p>                            
+                        </div>
+                        <img src="/images/different_languages.png" alt="">
+                    </div>
+                    
+                    <div class="login-face">
+                        <div class="txt-box">
+                            <h1>Welcome back!</h1>
+                            <h3>Your journey to fluency continues here.</h3>
+                            <p>Every time you return, you grow a little more. Let's make another step forward.</p>
+                            <img src="/images/languages.png" alt="">
+                        </div>
+                    </div>
+                    
+                </div>
+                
+        </div>
+    </div>
+    <script>
+        function turnLoginPage(){
+            if(window.matchMedia("(max-width: 730px)").matches){
+                document.querySelector('.authentication .auth-container .txt-page').style.transform = "rotateX(180deg)";
+            } else {
+                document.querySelector('.authentication .auth-container .txt-page').style.transform = "rotateY(180deg)";
+            }
+        }
+        function turnRegisterPage(){
+            if(window.matchMedia("(max-width: 730px)").matches){
+                document.querySelector('.authentication .auth-container .txt-page').style.transform = "rotateX(0deg)";
+            } else {
+                document.querySelector('.authentication .auth-container .txt-page').style.transform = "rotateY(0deg)";
+            }
+        }
+    </script>
+</body>
+</html> 

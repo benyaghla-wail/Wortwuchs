@@ -2,6 +2,12 @@ import express from "express";
 import bodyParser from "body-parser";
 import pg from "pg";
 import env from "dotenv";
+import bcrypt from "bcrypt";
+import session from "express-session";
+import passport from "passport";
+import {Strategy} from "passport-local";
+
+
 
 const app = express();
 const port = 4000;
@@ -17,81 +23,186 @@ const db = new pg.Client({
 })
 db.connect();
 
+const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS);
+
 let currentWord = "";
 let currentIndex = 0;
 let reviewType = "";
 let finishedReview ;
 
+app.use(session({
+    secret:  process.env.SESSION_SECRET,
+    resave: false,
+    savUninitialized: false,
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(express.static("public"));
 
+//////////// Get Authentication page ////////////
+app.get("/", (req, res) => {
+    res.render("login.ejs");
+});
+
 //////////// Get Home page ////////////
 app.get("/home", (req, res) => {
-    res.render("home.ejs");
+    if(req.isAuthenticated()){
+        res.render("home.ejs");
+    } else {
+        res.redirect("/");
+    }
 })
 
 //////////// Display My Vocabulary page ////////////
 app.get("/my-vocabulary", async (req, res) => {
-    //const userID = req.user.id; // related to the authentication part to specify the displayed list according to the connected user.
-    const result = await db.query("SELECT * From vocabulary_words WHERE user_id = $1", [1]);
-    res.render("my-vocabulary.ejs", {item : result.rows});
+    if(req.isAuthenticated()){
+        //const userID = req.user.id; // related to the authentication part to specify the displayed list according to the connected user.
+        const result = await db.query("SELECT * From vocabulary_words WHERE user_id = $1", [1]);
+        res.render("my-vocabulary.ejs", {item : result.rows});
+    } else {
+        res.redirect("/");
+    }   
 });
 
 //////////// Get the Modify page ////////////
 ///// this rout will be executed when you want to add a new Word /////
 app.get("/new", (req, res) => {
-    res.render("modify.ejs");
+    if(req.isAuthenticated()){
+        res.render("modify.ejs");
+    } else {
+        res.redirect("/");
+    }
 });
 
 ///// This rout will be executed when you want to update a word, so you pass the words id using a rout parameter ///// 
 app.get("/new/:updatedItemId", async (req, res) => {
-    const updatedItemId = req.params.updatedItemId;
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE id = $1", [updatedItemId]);
+    if(req.isAuthenticated()){
+        const updatedItemId = req.params.updatedItemId;
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE id = $1", [updatedItemId]);
 
-    res.render("modify.ejs", {item: result.rows[0]});
+        res.render("modify.ejs", {item: result.rows[0]});
+    } else {
+        res.redirect("/");
+    }
 }); 
 
 //////////// Get the Review page ////////////
 app.get("/review", async (req, res) => {
-    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
-    
-    //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
-    const totalWords = result.rows.length;
-    
-    res.render("review.ejs", {total: totalWords});
+    if(req.isAuthenticated()){
+        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        
+        //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
+        const totalWords = result.rows.length;
+        
+        res.render("review.ejs", {total: totalWords});
+    } else {
+        res.redirect("/");
+    }
 });
 
 //////////// for the scheduled review  ////////////
 app.get("/scheduled-review", async (req, res) => {
-    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
-    currentWord = "";
-    currentIndex = 0;
-    reviewType = "scheduled";
-    finishedReview = false;
+    if(req.isAuthenticated()){
+        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        currentWord = "";
+        currentIndex = 0;
+        reviewType = "scheduled";
+        finishedReview = false;
 
-    //This query allows us to retrieve all the due words that need to be reviewed 
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [1]);
-    const totalWords = result.rows.length;
-    currentWord = result.rows[0].word;
-    
-    res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        //This query allows us to retrieve all the due words that need to be reviewed 
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [1]);
+        const totalWords = result.rows.length;
+        currentWord = result.rows[0].word;
+        
+        res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+    } else {
+        res.redirect("/");
+    }
 });
 
 //////////// for the free review  ////////////
 app.get("/free-review", async (req, res) => {
-    //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
-    currentWord = "";
-    currentIndex = 0;
-    reviewType = "free";
-    finishedReview = false;
+    if(req.isAuthenticated()){
+        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        currentWord = "";
+        currentIndex = 0;
+        reviewType = "free";
+        finishedReview = false;
 
-    //This query allows us to retrieve all the words to be reviewed 
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC", [1]);
-    const totalWords = result.rows.length;
-    currentWord = result.rows[0].word;
-    
-    res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        //This query allows us to retrieve all the words to be reviewed 
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC", [1]);
+        const totalWords = result.rows.length;
+        currentWord = result.rows[0].word;
+        
+        res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+    } else {
+        res.redirect("/");
+    }
+});
+
+//////////// Get the Dashboard page  ////////////
+app.get("/dashboard", async (req, res) => {
+    if(req.isAuthenticated()){
+        //const userID = req.user.id; // related to the authentication part to retrieve all the words added by the user.
+        //Get all collected vocabulary
+        const result_all = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [1]);
+        //Get due words for review
+        const result_due = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
+        //Get the accuracy in the last 15 days
+        const result_accuracy = await db.query("SELECT * FROM vocabulary_words INNER JOIN review_attempts ON vocabulary_words.id = review_attempts.vocabulary_word_id WHERE user_id = $1 AND reviewed_at >= CURRENT_TIMESTAMP - interval '15 days'",[1]);
+        const accuracy = calculateAccuracy(result_accuracy.rows);
+        //Get overdue words
+        const result_overdue = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) ", [1]);
+        //Get the percentage of each difficulty level
+        const levels_stats = calculateLevelsStatistics(result_all.rows);
+        //Get the upcoming reviews for 'tomorrow', 'in 2 days', and 'in 3 days'
+        const result_rev_tomorrow = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '1 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day'", [1]);
+        const result_rev_2days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day'", [1]);
+        const result_rev_3days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '4 day'", [1]);
+        
+        if(result_overdue.rows.length === 0){
+            res.render("dashboard.ejs", 
+                {
+                    totalWords : result_all.rows.length,
+                    dueWords : result_due.rows.length,
+                    accuracy : accuracy,
+                    overdueWords : result_overdue.rows.length,
+                    levels : levels_stats,
+                    reviewTomorrow : result_rev_tomorrow.rows.length,
+                    review2days : result_rev_2days.rows.length,
+                    review3days: result_rev_3days.rows.length,
+                }
+            );
+        } else {
+            res.render("dashboard.ejs", 
+                {
+                    totalWords : result_all.rows.length,
+                    dueWords : result_due.rows.length,
+                    accuracy : accuracy,
+                    levels : levels_stats,
+                    reviewTomorrow : result_rev_tomorrow.rows.length,
+                    review2days : result_rev_2days.rows.length,
+                    review3days: result_rev_3days.rows.length,
+                }
+            );
+        }
+    } else {
+        res.redirect("/");
+    }   
+});
+
+//////////// Log out route ////////////
+app.get("/logout", (req, res) => {
+    req.logout((err) => {
+        if(err) console.log(err);
+        res.redirect("/");
+    });
 });
 
 //////////// Add a new word ////////////
@@ -219,53 +330,44 @@ app.post("/check", async (req, res) => {
     }
 });
 
-//////////// Get the Dashboard page  ////////////
-app.get("/dashboard", async (req, res) => {
-    //const userID = req.user.id; // related to the authentication part to retrieve all the words added by the user.
-    //Get all collected vocabulary
-    const result_all = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [1]);
-    //Get due words for review
-    const result_due = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
-    //Get the accuracy in the last 15 days
-    const result_accuracy = await db.query("SELECT * FROM vocabulary_words INNER JOIN review_attempts ON vocabulary_words.id = review_attempts.vocabulary_word_id WHERE user_id = $1 AND reviewed_at >= CURRENT_TIMESTAMP - interval '15 days'",[1]);
-    const accuracy = calculateAccuracy(result_accuracy.rows);
-    //Get overdue words
-    const result_overdue = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) ", [1]);
-    //Get the percentage of each difficulty level
-    const levels_stats = calculateLevelsStatistics(result_all.rows);
-    //Get the upcoming reviews for 'tomorrow', 'in 2 days', and 'in 3 days'
-    const result_rev_tomorrow = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '1 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day'", [1]);
-    const result_rev_2days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day'", [1]);
-    const result_rev_3days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '4 day'", [1]);
-    
-    if(result_overdue.rows.length === 0){
-        res.render("dashboard.ejs", 
-            {
-                totalWords : result_all.rows.length,
-                dueWords : result_due.rows.length,
-                accuracy : accuracy,
-                overdueWords : result_overdue.rows.length,
-                levels : levels_stats,
-                reviewTomorrow : result_rev_tomorrow.rows.length,
-                review2days : result_rev_2days.rows.length,
-                review3days: result_rev_3days.rows.length,
+//////////// To sign up a user ////////////
+app.post("/register", async (req, res) => {
+    const email = req.body.email;
+    const password = req.body.password;
+    const confirmPassword = req.body.confirmPasswordassword;
+    try{
+        if(password === confirmPassword){
+            const result = await db.query("SELECT * FROM users WHERE email = $1", [email]);
+            if(result.rows.length === 0){
+                bcrypt.hash(password, saltRounds, async (err, hash) => {
+                    if(err){
+                        console.log(err);
+                    } else {
+                        const result = await db.query("INSERT INTO users(email, password) VALUES ($1, $2) RETURNING *", [email, hash]);
+                        const user = result.rows[0];
+                        req.login(user, (err) => {
+                            if(err){console.log(err);}
+                            res.render("home.ejs");
+                        });
+                    }
+                });
+            } else {
+                res.redirect("/");
             }
-        );
-    } else {
-        res.render("dashboard.ejs", 
-            {
-                totalWords : result_all.rows.length,
-                dueWords : result_due.rows.length,
-                accuracy : accuracy,
-                levels : levels_stats,
-                reviewTomorrow : result_rev_tomorrow.rows.length,
-                review2days : result_rev_2days.rows.length,
-                review3days: result_rev_3days.rows.length,
-            }
-        );
+        } else {
+            res.redirect("/");
+        }
+    } catch (err) {
+        console.log(err);
     }
-    
 });
+
+//////////// for Log in ////////////
+app.post("/login", passport.authenticate("local", {
+        successRedirect: "/home",
+        failureRedirect: "/"
+    })
+);
 
 //////////// This function update the difficulty level according to the test result of the user ////////////
 async function calculateDifficulty(currentWordId){
@@ -345,6 +447,42 @@ function calculateLevelsStatistics(data){
     levels = [easy, medium, hard];
     return levels;
 }
+passport.use(
+    "local", 
+    new Strategy({usernameField: 'email'}, async function verify(email, password, cb){
+        try {
+            console.log("the password is: " );
+            const result = await db.query("SELECT * FROM users WHERE email = $1", [email]);
+            if(result.rows.length === 0){
+                //user not found
+                return cb("User not found")
+            } else {
+                const user = result.rows[0];
+                const savedPassword = user.password;
+                bcrypt.compare(password, savedPassword, (err, valid) => {
+                    if(err){
+                        console.log("Error comparing passwords : ", err);
+                        return cb(err);
+                    } else {
+                        if(valid){
+                            return cb(null, user);
+                        } else {
+                            return cb(null, false);
+                        }
+                    }
+                });
+            }
+        } catch (err) {
+            console.log(err);
+        }
+    })
+);
+passport.serializeUser((user, cb) => {
+    cb(null, user);
+});
+passport.deserializeUser((user, cb) => {
+    cb(null, user);
+});
 app.listen(port, () => {
     console.log("Server running on port : ", port);
 })

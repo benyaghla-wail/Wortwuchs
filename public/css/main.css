@@ -338,7 +338,7 @@ body {
 .content .container .all-cards {
     width: 100%;
     margin: 35px;
-    perspective: 3000px;;
+    perspective: 3000px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 15px;
@@ -648,7 +648,6 @@ select option[value= "hard"] {
     background-color: var(--background-color);
     padding: 10px;
 }
-.dashboard .container {}
 .dashboard .container .overview-section {
     text-align: center;
     margin: 30px 0px;
@@ -818,3 +817,167 @@ select option[value= "hard"] {
     font-weight: bold;
 }
 /* End Dashboard page */
+
+/* Start Authentication page */
+.authentication {
+    height: 100vh;
+    width: 100%;
+}
+.authentication .auth-container {
+    background-color: #299d82;
+    height: 470px;
+    width: 700px;
+    position: relative;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    perspective: 3000px;
+}
+@media(max-width: 730px){
+    .authentication {
+        height: auto;
+    }
+    .authentication .auth-container {
+        width: 350px;
+        height: 940px;
+        flex-direction: column;
+        left: auto;
+        top: auto;
+        transform: translate(0, 0);
+        margin: 40px auto;  
+    }
+}
+.authentication .auth-container .login, .register {
+    height: 100%;
+    width: 50%;
+    position: relative
+}
+@media(max-width: 730px){
+    .authentication .auth-container .login, .register {
+        height: 50%;
+        width: 100%
+    }
+}
+.authentication .auth-container form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+.authentication .auth-container form .data-box {
+    font-size: 20px;
+    letter-spacing: 0.7px;
+    width: 75%;
+    margin-bottom: 10px;
+}
+.authentication .auth-container form .data-box label {
+    display: block;
+    margin-bottom: 3px;
+}
+.authentication .auth-container .data-box input {
+    height: 35px;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    padding: 8px;
+    margin-bottom: 15px;
+    font-size: 15px;
+    width: 100%;
+}
+.authentication .auth-container form .data-box input:focus {
+    outline: none;
+}
+.authentication .auth-container form .btn {
+    width: 55%;
+    height: 30px;
+    font-size: 15px;
+    padding: 5px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    background-color: #2196f3;
+    border: none;
+    cursor: pointer;
+}
+.authentication .auth-container form > span{
+    font-size: 15px;
+    margin: 7px 0px;
+}
+.authentication .auth-container form .google-btn {
+    width: 55%;
+    height: 30px;
+    font-size: 17px;
+    padding: 5px;
+    margin-top: 5px;
+    border-radius: 5px;
+    background-color: #2196f3;
+    border: none;
+    cursor: pointer;
+}
+.authentication .auth-container form p {
+    font-size: 15px;
+    letter-spacing: 0.4px;
+}
+.authentication .auth-container form p span {
+    text-decoration: underline;
+    color: red;
+    cursor: pointer;
+}
+.authentication .auth-container .txt-page {
+    position: absolute;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background-color: #fc5c5c;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    transform-origin: 100% 50%;
+}
+@media(max-width: 730px){
+    .authentication .auth-container .txt-page {
+        top: 0;
+        width: 100%;
+        height: 50%;
+        transform-origin: 50% 100%;
+    }
+}
+.authentication .auth-container .txt-page .register-face, .login-face {
+    position: absolute;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 25px;
+    backface-visibility: hidden;
+}
+.authentication .auth-container .txt-page .txt-box {
+    text-align: center;
+    padding: 0px 20px 10px 20px
+}
+.authentication .auth-container .txt-page .txt-box h1 {
+    margin-top: 0px;
+}
+.authentication .auth-container .txt-page .txt-box h3 {
+    font-size: 20px;
+}
+.authentication .auth-container .txt-page .txt-box p {
+    font-size: 15px;
+    margin-bottom: 5px;
+    color: #888;
+}
+.authentication .auth-container .txt-page img {
+    width: 100%;
+    height: 280px; 
+}
+.authentication .auth-container .txt-page .login-face {
+    transform: rotateY(180deg);
+}
+@media(max-width: 730px){
+    .authentication .auth-container .txt-page .login-face {
+        transform: rotateX(180deg);;
+    }
+}
+/* End Authentication page */
