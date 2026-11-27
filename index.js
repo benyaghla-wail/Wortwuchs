@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
 import {Strategy} from "passport-local";
+import GoogleStrategy from "passport-google-oauth2"; 
 
 
 
@@ -204,6 +205,18 @@ app.get("/logout", (req, res) => {
         res.redirect("/");
     });
 });
+
+//////////// this is going to be hit up when the user clicks on "Log in with Google" or "Sign up with Google" then you will get the Google sign in screen ////////////
+app.get("/auth/google", passport.authenticate("google", {
+    scope: ["profile", "email"],
+    prompt: 'select_account'
+}));
+
+//////////// the user will be redirected to this route after successfully signing in ////////////
+app.get("/auth/google/home", passport.authenticate("google", {
+    successRedirect: "/home",
+    failureRedirect: "/",
+}))
 
 //////////// Add a new word ////////////
 app.post("/add", async (req, res)=>{
@@ -447,6 +460,8 @@ function calculateLevelsStatistics(data){
     levels = [easy, medium, hard];
     return levels;
 }
+
+//////////// Local Strategy ////////////
 passport.use(
     "local", 
     new Strategy({usernameField: 'email'}, async function verify(email, password, cb){
@@ -477,6 +492,32 @@ passport.use(
         }
     })
 );
+
+//////////// Google Strategy ////////////
+passport.use(
+    "google",
+    new GoogleStrategy({
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        callbackURL: "http://localhost:4000/auth/google/home",
+        userProfileURL: "https://www.googleapis.com/oauth2/v3/userinfo"
+    }, async (accessToken, refreshToken, profile, cb) => {
+        try {
+            const result = await db.query("SELECT * FROM users WHERE email = $1", [profile.email]);
+            if(result.rows.length === 0){
+                const newUser = await db.query("INSERT INTO users (email, password) VALUES ($1, $2) RETURNING *", [profile.email, "google"]);
+                console.log("the user id is: ", newUser.rows[0]);
+                cb(null, newUser.rows[0]);
+            } else {
+                // already existing user
+                cb(null, result.rows[0]);
+            }
+        } catch (err) {
+            cb(err);
+        }
+    })
+);
+
 passport.serializeUser((user, cb) => {
     cb(null, user);
 });

@@ -28,7 +28,9 @@
                         </div>
                         <input class="btn" type="button" onclick="this.form.requestSubmit()" value="Log in">
                         <!-- <span>Or</span> -->
-                        <input class="google-btn" type="button" value="Log in with Google">
+                        <a href="/auth/google">
+                            <input class="google-btn" type="button" value="Log in with Google">
+                        </a>
                         <p>Don't have an account ? <span onclick="turnRegisterPage()">Sign up</span></p>
                     </form>
                 </div>
@@ -44,7 +46,9 @@
                         </div>
                         <input class="btn" type="button" onclick="this.form.requestSubmit()" value="Sign up">
                         <span>Or</span>
-                        <input class="google-btn" type="button" value="Sign up with Google">
+                        <a href="/auth/google">
+                            <input class="google-btn" type="button" value="Sign up with Google">
+                        </a>
                         <p>Already have an account ? <span onclick="turnLoginPage()"> Log in </span></p>
                     </form>
                 </div>
