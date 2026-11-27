@@ -67,16 +67,16 @@ body {
     transition : 0.3s;
     margin: 10px;
 }
-.header .container .account a .my-account, .log-out {
+.header .container .account a .home, .log-out {
     margin-right : 10px;
     padding-right: 20px;
 }
-.header .container .account a .my-account {
+.header .container .account a .home {
     position: relative;
 }
-.header .container .account a .my-account::after {
+.header .container .account a .home::after {
     font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
-    content : "\f2bd";
+    content : "\f015";
     font-weight : 900;
     position: absolute;
     right: -10px;
@@ -334,6 +334,17 @@ body {
     top: 50%;
     transform: translateY(-50%);
     font-size : larger;
+}
+.content .container .empty-list {
+    width: 100%;
+    height: calc(100vh - 200px);
+    text-align: center;
+}
+.content .container .empty-list div {
+    letter-spacing: 0.6px;
+    font-size: 65px;
+    margin-top: 90px;
+    color: #b7abab; /*#838383*/
 }
 .content .container .all-cards {
     width: 100%;

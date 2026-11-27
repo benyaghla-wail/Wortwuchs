@@ -21,8 +21,8 @@
         <div class="container"> 
             <img class="logo" src="/images/logo.png" alt="">
             <div class="account"> 
-                <a href="/myaccount"> 
-                    <span class="my-account">My Account</span> 
+                <a href="/home"> 
+                    <span class="home">Home</span> 
                 </a>
                 <a href="/logout">
                     <span class="log-out">Log out</span>
@@ -84,7 +84,7 @@
                             <span><%= locals.levels[0].number %> words - <%= locals.levels[0].percentage %>%</span>
                         </div>
                         <div class="prog">
-                            <span style="width: 48%; background-color: green;"></span>
+                            <span style="width: <%= locals.levels[0].percentage %>%; background-color: green;"></span>
                         </div>
                     </div>
                     <div class="level-box">
@@ -93,7 +93,7 @@
                             <span><%= locals.levels[1].number %> words - <%= locals.levels[1].percentage %>%</span>
                         </div>
                         <div class="prog">
-                            <span style="width: 34%; background-color: orange;"></span>
+                            <span style="width: <%= locals.levels[1].percentage %>%; background-color: orange;"></span>
                         </div>
                     </div>
                     <div class="level-box">
@@ -102,7 +102,7 @@
                             <span><%= locals.levels[2].number %> words - <%= locals.levels[2].percentage %>%</span>
                         </div>
                         <div class="prog">
-                            <span style="width: 13%; background-color: red;"></span>
+                            <span style="width: <%= locals.levels[2].percentage %>%; background-color: red;"></span>
                         </div>
                     </div>
                 </div>

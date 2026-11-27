@@ -21,8 +21,8 @@
         <div class="container"> 
             <img class="logo" src="images/logo.png" alt="">
             <div class="account"> 
-                <a href="/myaccount"> 
-                    <span class="my-account">My Account</span> 
+                <a href="/home"> 
+                    <span class="home">Home</span> 
                 </a>
                 <a href="/logout">
                     <span class="logout">Log out</span>
@@ -67,6 +67,15 @@
                 </div>
             </div>
             <a href="/new"><span class="add">Add a new Word</span></a>
+            
+            <% if(locals.text){ %>
+            <div class="empty-list">
+                <div>
+                    <span><%= text %> </span>
+                    <i class="fa-solid fa-star" style="color: rgb(255, 212, 59);"></i>
+                </div>                
+            </div>
+            <% } else { %>
             <div class="all-cards">
                 <% for(let i=0; i<item.length; i++) { %>
                 <div class="card">
@@ -101,6 +110,7 @@
                 </div>
                 <% } %>
             </div>
+            <% } %>
         </div>
     </div>
     <!--End Section-->

@@ -47,7 +47,11 @@ app.use(express.static("public"));
 
 //////////// Get Authentication page ////////////
 app.get("/", (req, res) => {
-    res.render("login.ejs");
+    if(req.isAuthenticated()){
+        res.redirect("/home");
+    } else {
+        res.render("login.ejs");
+    }
 });
 
 //////////// Get Home page ////////////
@@ -64,7 +68,11 @@ app.get("/my-vocabulary", async (req, res) => {
     if(req.isAuthenticated()){
         const userID = req.user.id; // related to the authentication part to specify the displayed list according to the connected user.
         const result = await db.query("SELECT * From vocabulary_words WHERE user_id = $1", [userID]);
-        res.render("my-vocabulary.ejs", {item : result.rows});
+        if(result.rows.length === 0){
+            res.render("my-vocabulary.ejs", {text: "Start with your first word!"});
+        } else {
+            res.render("my-vocabulary.ejs", {item : result.rows});
+        }
     } else {
         res.redirect("/");
     }   
@@ -98,11 +106,17 @@ app.get("/review", async (req, res) => {
     if(req.isAuthenticated()){
         const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         
-        //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [userID]);
-        const totalWords = result.rows.length;
+        const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [userID]);
+        // to check if the user's list is empty
+        if(response.rows.length === 0){
+            res.render("review.ejs", {text: "You should learn at least one new word."});
+        } else {
+            //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
+            const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [userID]);
+            const totalWords = result.rows.length;        
+            res.render("review.ejs", {total: totalWords});
+        }
         
-        res.render("review.ejs", {total: totalWords});
     } else {
         res.redirect("/");
     }
@@ -119,10 +133,14 @@ app.get("/scheduled-review", async (req, res) => {
 
         //This query allows us to retrieve all the due words that need to be reviewed 
         const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [userID]);
-        const totalWords = result.rows.length;
-        currentWord = result.rows[0].word;
-        
-        res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        if(result.rows.length === 0){
+            res.render("review.ejs", {text: "You should learn at least one new word."});
+        } else {
+            const totalWords = result.rows.length;
+            currentWord = result.rows[0].word;
+            
+            res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        }
     } else {
         res.redirect("/");
     }
@@ -139,10 +157,14 @@ app.get("/free-review", async (req, res) => {
 
         //This query allows us to retrieve all the words to be reviewed 
         const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC", [userID]);
-        const totalWords = result.rows.length;
-        currentWord = result.rows[0].word;
-        
-        res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        if(result.rows.length === 0){
+            res.render("review.ejs", {text: "You should learn at least one new word."});
+        } else {
+            const totalWords = result.rows.length;
+            currentWord = result.rows[0].word;
+            
+            res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+        }
     } else {
         res.redirect("/");
     }
@@ -174,25 +196,27 @@ app.get("/dashboard", async (req, res) => {
                     totalWords : result_all.rows.length,
                     dueWords : result_due.rows.length,
                     accuracy : accuracy,
-                    overdueWords : result_overdue.rows.length,
                     levels : levels_stats,
                     reviewTomorrow : result_rev_tomorrow.rows.length,
                     review2days : result_rev_2days.rows.length,
                     review3days: result_rev_3days.rows.length,
                 }
             );
+            
+            
         } else {
             res.render("dashboard.ejs", 
                 {
                     totalWords : result_all.rows.length,
                     dueWords : result_due.rows.length,
                     accuracy : accuracy,
+                    overdueWords : result_overdue.rows.length,
                     levels : levels_stats,
                     reviewTomorrow : result_rev_tomorrow.rows.length,
                     review2days : result_rev_2days.rows.length,
                     review3days: result_rev_3days.rows.length,
                 }
-            );
+            ); 
         }
     } else {
         res.redirect("/");
@@ -226,8 +250,9 @@ app.post("/add", async (req, res)=>{
     const meaning = req.body.meaning;
     const example_sentence = req.body.example_sentence;
     const userID = req.user.id; // related to the authentication part to associated the new word to his user. 
-    
-    await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence, user_id) VALUES ($1, $2, $3, $4, $5)", [new_word, difficulty, meaning, example_sentence, userID]);
+    const daysInterval = getReviewInterval(difficulty);
+
+    await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence, next_review_at, user_id) VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP + ($5 * interval '1 days'), $6)", [new_word, difficulty, meaning, example_sentence, daysInterval, userID]);
     res.redirect("/my-vocabulary");
 });
 
@@ -317,7 +342,7 @@ app.post("/check", async (req, res) => {
             const updatedLevel = await calculateDifficulty(currentWordId);
             const daysInterval = getReviewInterval(updatedLevel);
             if(daysInterval!= null){
-                await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = next_review_at + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [updatedLevel, daysInterval, currentWordId, userID]);
+                await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = CURRENT_TIMESTAMP + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [updatedLevel, daysInterval, currentWordId, userID]);
             }
         }
 
@@ -424,16 +449,20 @@ function getReviewInterval(difficulty){
 
 //////////// This function returns the accuracy of the correct answers ////////////
 function calculateAccuracy(data){
-    let correctAnswers = 0;
-    let accuracy ;
-    
-    for(let i=0; i < data.length; i++){
-        if(data[i].result){
-            correctAnswers++;
+    if(data.length === 0){
+        return 0;
+    } else {
+        let correctAnswers = 0;
+        let accuracy ;
+        
+        for(let i=0; i < data.length; i++){
+            if(data[i].result){
+                correctAnswers++;
+            }
         }
+        accuracy = (correctAnswers/data.length) * 100;
+        return Math.round(accuracy);
     }
-    accuracy = (correctAnswers/data.length) * 100;
-    return Math.round(accuracy);
 }
 
 //////////// This function returns un array of three objects, each object each an level and contain its own statistics  ////////////
@@ -447,22 +476,30 @@ function calculateLevelsStatistics(data){
     let mediumNumber = 0;
     let hardNumber = 0;
     
-    for(let i=0; i < data.length; i++){
-        if(data[i].difficulty === "easy"){
-            easyNumber ++;
+    if(data.length === 0){
+        let easy = new Level(easyNumber, 0);
+        let medium = new Level(mediumNumber, 0);
+        let hard = new Level(hardNumber, 0);
+        levels = [easy, medium, hard];
+        return levels; 
+    } else {
+        for(let i=0; i < data.length; i++){
+            if(data[i].difficulty === "easy"){
+                easyNumber ++;
+            }
+            if(data[i].difficulty === "medium"){
+                mediumNumber ++;
+            }
+            if(data[i].difficulty === "hard"){
+                hardNumber ++;
+            }
         }
-        if(data[i].difficulty === "medium"){
-            mediumNumber ++;
-        }
-        if(data[i].difficulty === "hard"){
-            hardNumber ++;
-        }
+        let easy = new Level(easyNumber, Math.round((easyNumber/data.length)*100));
+        let medium = new Level(mediumNumber, Math.round((mediumNumber/data.length)*100));
+        let hard = new Level(hardNumber, Math.round((hardNumber/data.length) * 100));
+        levels = [easy, medium, hard];
+        return levels;
     }
-    let easy = new Level(easyNumber, Math.round((easyNumber/data.length)*100));
-    let medium = new Level(mediumNumber, Math.round((mediumNumber/data.length)*100));
-    let hard = new Level(hardNumber, Math.round((hardNumber/data.length) * 100));
-    levels = [easy, medium, hard];
-    return levels;
 }
 
 //////////// Local Strategy ////////////

@@ -21,8 +21,8 @@
         <div class="container"> 
             <img class="logo" src="/images/logo.png" alt="">
             <div class="account"> 
-                <a href="/myaccount"> 
-                    <span class="my-account">My Account</span> 
+                <a href="/home"> 
+                    <span class="home">Home</span> 
                 </a>
                 <a href="/logout">
                     <span class="log-out">Log out</span>
@@ -35,8 +35,15 @@
     <!--Start Content-->
     <div class="content">
         <div class="container">
+            <% if (locals.text) { %>
+            <div class="empty-list">
+                <div>
+                    <span>You should learn at least one new word.</span>
+                    <i class="fa-solid fa-star" style="color: rgb(255, 212, 59);"></i>
+                </div>
+            </div>
+            <% } else { %>
             <div class="review-box">
-                
                 <% if (locals.item) { %>
                 <div class="review-card">
                     <form action="/check" method="post">
@@ -68,6 +75,7 @@
                 </div>
                 <% } %>
             </div>
+            <% } %>
         </div>
     </div>
     <!--End Content-->
