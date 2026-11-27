@@ -62,8 +62,8 @@ app.get("/home", (req, res) => {
 //////////// Display My Vocabulary page ////////////
 app.get("/my-vocabulary", async (req, res) => {
     if(req.isAuthenticated()){
-        //const userID = req.user.id; // related to the authentication part to specify the displayed list according to the connected user.
-        const result = await db.query("SELECT * From vocabulary_words WHERE user_id = $1", [1]);
+        const userID = req.user.id; // related to the authentication part to specify the displayed list according to the connected user.
+        const result = await db.query("SELECT * From vocabulary_words WHERE user_id = $1", [userID]);
         res.render("my-vocabulary.ejs", {item : result.rows});
     } else {
         res.redirect("/");
@@ -83,8 +83,9 @@ app.get("/new", (req, res) => {
 ///// This rout will be executed when you want to update a word, so you pass the words id using a rout parameter ///// 
 app.get("/new/:updatedItemId", async (req, res) => {
     if(req.isAuthenticated()){
+        const userID = req.user.id; //related to the authentication part, specifically to retrieve data associated with a particular user.
         const updatedItemId = req.params.updatedItemId;
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE id = $1", [updatedItemId]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE id = $1 AND user_id = $2", [updatedItemId, userID]);
 
         res.render("modify.ejs", {item: result.rows[0]});
     } else {
@@ -95,10 +96,10 @@ app.get("/new/:updatedItemId", async (req, res) => {
 //////////// Get the Review page ////////////
 app.get("/review", async (req, res) => {
     if(req.isAuthenticated()){
-        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         
         //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [userID]);
         const totalWords = result.rows.length;
         
         res.render("review.ejs", {total: totalWords});
@@ -110,14 +111,14 @@ app.get("/review", async (req, res) => {
 //////////// for the scheduled review  ////////////
 app.get("/scheduled-review", async (req, res) => {
     if(req.isAuthenticated()){
-        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         currentWord = "";
         currentIndex = 0;
         reviewType = "scheduled";
         finishedReview = false;
 
         //This query allows us to retrieve all the due words that need to be reviewed 
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [1]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [userID]);
         const totalWords = result.rows.length;
         currentWord = result.rows[0].word;
         
@@ -130,14 +131,14 @@ app.get("/scheduled-review", async (req, res) => {
 //////////// for the free review  ////////////
 app.get("/free-review", async (req, res) => {
     if(req.isAuthenticated()){
-        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         currentWord = "";
         currentIndex = 0;
         reviewType = "free";
         finishedReview = false;
 
         //This query allows us to retrieve all the words to be reviewed 
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC", [1]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC", [userID]);
         const totalWords = result.rows.length;
         currentWord = result.rows[0].word;
         
@@ -150,22 +151,22 @@ app.get("/free-review", async (req, res) => {
 //////////// Get the Dashboard page  ////////////
 app.get("/dashboard", async (req, res) => {
     if(req.isAuthenticated()){
-        //const userID = req.user.id; // related to the authentication part to retrieve all the words added by the user.
+        const userID = req.user.id; // related to the authentication part to retrieve all the words added by the user.
         //Get all collected vocabulary
-        const result_all = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [1]);
+        const result_all = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1", [userID]);
         //Get due words for review
-        const result_due = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [1]);
+        const result_due = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [userID]);
         //Get the accuracy in the last 15 days
-        const result_accuracy = await db.query("SELECT * FROM vocabulary_words INNER JOIN review_attempts ON vocabulary_words.id = review_attempts.vocabulary_word_id WHERE user_id = $1 AND reviewed_at >= CURRENT_TIMESTAMP - interval '15 days'",[1]);
+        const result_accuracy = await db.query("SELECT * FROM vocabulary_words INNER JOIN review_attempts ON vocabulary_words.id = review_attempts.vocabulary_word_id WHERE user_id = $1 AND reviewed_at >= CURRENT_TIMESTAMP - interval '15 days'",[userID]);
         const accuracy = calculateAccuracy(result_accuracy.rows);
         //Get overdue words
-        const result_overdue = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) ", [1]);
+        const result_overdue = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) ", [userID]);
         //Get the percentage of each difficulty level
         const levels_stats = calculateLevelsStatistics(result_all.rows);
         //Get the upcoming reviews for 'tomorrow', 'in 2 days', and 'in 3 days'
-        const result_rev_tomorrow = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '1 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day'", [1]);
-        const result_rev_2days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day'", [1]);
-        const result_rev_3days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '4 day'", [1]);
+        const result_rev_tomorrow = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '1 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day'", [userID]);
+        const result_rev_2days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '2 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day'", [userID]);
+        const result_rev_3days = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at >= DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '3 day' AND next_review_at < DATE_TRUNC('day',CURRENT_TIMESTAMP) + interval '4 day'", [userID]);
         
         if(result_overdue.rows.length === 0){
             res.render("dashboard.ejs", 
@@ -212,7 +213,7 @@ app.get("/auth/google", passport.authenticate("google", {
     prompt: 'select_account'
 }));
 
-//////////// the user will be redirected to this route after successfully signing in ////////////
+//////////// Google will redirect the user to this callback route after successfully signing in ////////////
 app.get("/auth/google/home", passport.authenticate("google", {
     successRedirect: "/home",
     failureRedirect: "/",
@@ -224,9 +225,9 @@ app.post("/add", async (req, res)=>{
     const difficulty = req.body.level;
     const meaning = req.body.meaning;
     const example_sentence = req.body.example_sentence;
-    //const userID = req.user.id; // related to the authentication part to associated the new word to his user. 
+    const userID = req.user.id; // related to the authentication part to associated the new word to his user. 
     
-    await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence, user_id) VALUES ($1, $2, $3, $4, $5)", [new_word, difficulty, meaning, example_sentence, 1]);
+    await db.query("INSERT INTO vocabulary_words (word, difficulty, meaning, example_sentence, user_id) VALUES ($1, $2, $3, $4, $5)", [new_word, difficulty, meaning, example_sentence, userID]);
     res.redirect("/my-vocabulary");
 });
 
@@ -237,23 +238,26 @@ app.post("/edit", async (req, res) => {
     const editedDifficulty = req.body.level;
     const editedMeaning = req.body.meaning;
     const editedExampleSentence = req.body.example_sentence;
-    
-    await db.query("UPDATE vocabulary_words SET word = $1, difficulty = $2, meaning = $3, example_sentence = $4 WHERE id = $5", [editedWord, editedDifficulty, editedMeaning, editedExampleSentence, wordID]);
+    const userID = req.user.id; //related to the authentication part, specifically updating a word associated with a particular user.
+
+    await db.query("UPDATE vocabulary_words SET word = $1, difficulty = $2, meaning = $3, example_sentence = $4 WHERE id = $5 AND user_id = $6", [editedWord, editedDifficulty, editedMeaning, editedExampleSentence, wordID, userID]);
     res.redirect("/my-vocabulary");
 });
 
 //////////// Delete an existing word ////////////
 app.post("/delete/:deletedItemId", async (req, res) => {
+    const userID = req.user.id; //related to the authentication part, specifically deleting a word associated with a particular user.
     const deletedItemId = req.params.deletedItemId ;
     
-    await db.query("DELETE FROM vocabulary_words WHERE id = $1", [deletedItemId]); 
+    await db.query("DELETE FROM vocabulary_words WHERE id = $1 AND user_id", [deletedItemId, userID]); 
     res.redirect("/my-vocabulary");
 });
 
 //////////// to get the word searched by the user ////////////
 app.post("/search", async (req, res) => {
+    const userID = req.user.id; //related to the authentication part, specifically searching for a word within the user's list.
     const searchedWord = req.body.searchedWord ;
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE LOWER(word) LIKE '%' || $1 || '%' ", [searchedWord.toLowerCase()]);
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE LOWER(word) LIKE '%' || $1 || '%' AND user_id = $2", [searchedWord.toLowerCase(), userID]);
     
     if(result.rows.length == 0) {
         res.redirect("/my-vocabulary");
@@ -265,9 +269,9 @@ app.post("/search", async (req, res) => {
 //////////// to filter the words according to the selected level of difficulty by the user ////////////
 app.post("/filter", async (req, res) => {
     const selectedDifficulty = req.body.level ;
-    //const userID = req.user.id; //related to the authentication part to filter the words that have the selected level according to the user.
+    const userID = req.user.id; //related to the authentication part to filter the words that have the selected level according to the user.
     
-    const result = await db.query("SELECT * FROM vocabulary_words WHERE difficulty = $1 AND user_id=$2", [selectedDifficulty, 1]);
+    const result = await db.query("SELECT * FROM vocabulary_words WHERE difficulty = $1 AND user_id=$2", [selectedDifficulty, userID]);
     if(result.rows.length == 0) {
         res.redirect("/my-vocabulary");
     } else {
@@ -278,13 +282,13 @@ app.post("/filter", async (req, res) => {
 //////////// to get the list of words (ordered / unordered) alphabetically.  ////////////
 app.post("/sort", async (req, res) => {
     const value = req.body.sorting_way;
-    //const userID = req.user.id; //related to the authentication part to order the words that are associated to the user.
+    const userID = req.user.id; //related to the authentication part to order the words that are associated to the user.
     
     if(value === "A-To-Z"){
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word ASC", [1]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word ASC", [userID]);
         res.render("my-vocabulary.ejs", {item: result.rows});
     } else {
-        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word DESC", [1]);
+        const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word DESC", [userID]);
         res.render("my-vocabulary.ejs", {item: result.rows});
     }
     
@@ -294,12 +298,12 @@ app.post("/sort", async (req, res) => {
 app.post("/check", async (req, res) => {
     //to check if the user finished the review or not.
     if(!finishedReview){
-        //const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         const answer = req.body.answer;
         let correct ;
         // check answer in case of the user starts scheduled review. 
         if(reviewType === "scheduled"){
-            const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND word = $2", [1, currentWord]);
+            const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND word = $2", [userID, currentWord]);
             const currentWordId = response.rows[0].id;
             //Save review results. 
             if(answer.toLowerCase() === response.rows[0].meaning.toLocaleLowerCase()){
@@ -313,16 +317,16 @@ app.post("/check", async (req, res) => {
             const updatedLevel = await calculateDifficulty(currentWordId);
             const daysInterval = getReviewInterval(updatedLevel);
             if(daysInterval!= null){
-                await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = next_review_at + ($2 * interval '1 days') WHERE id = $3", [updatedLevel, daysInterval, currentWordId]);
+                await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = next_review_at + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [updatedLevel, daysInterval, currentWordId, userID]);
             }
         }
 
         //This condition allows us to know which type of review the user practice, so that we know which vocabulary list we get it.  
         let result = [];
         if(reviewType === "scheduled"){
-            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC ", [1]);
+            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC ", [userID]);
         } else {
-            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC ", [1]);
+            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC ", [userID]);
         }
         const totalWords = result.rows.length;
         const allVocabulary = result.rows;
