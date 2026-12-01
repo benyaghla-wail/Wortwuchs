@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Vocabulary</title>
+    <title>My Vocabulary - Wortwuchs</title>
     <!--Main CSS File-->
     <link rel="stylesheet"  href="/css/main.css">
     <!--Render All Elements Normally-->
@@ -14,6 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="icon" href="/images/favicon.png">
 </head>
 <body>
     <!--Start Header-->
@@ -25,7 +26,7 @@
                     <span class="home">Home</span> 
                 </a>
                 <a href="/logout">
-                    <span class="logout">Log out</span>
+                    <span class="log-out">Log out</span>
                 </a> 
             </div>
         </div>
@@ -78,11 +79,11 @@
             <% } else { %>
             <div class="all-cards">
                 <% for(let i=0; i<item.length; i++) { %>
-                <div class="card">
+                <div class="card" id="card<%= item[i].id %>">
                     <div class="front-page">
                         <div class="info">
                             <div class="level">Level: <span id="itemId<%= item[i].id %>"><%= item[i].difficulty.toUpperCase() %></span></div>
-                            <span class="icon"><i class="fa-solid fa-rotate"></i></span>
+                            <span class="icon" onclick="flipCard('<%= item[i].id %>')" ><i class="fa-solid fa-rotate"></i></span>
                         </div>
                         <h2 class="word"><%= item[i].word %></h2>
                         <div class="example">
@@ -106,6 +107,7 @@
                     </div>
                     <div class="back-page">
                         <h2><%= item[i].meaning %></h2>
+                        <span class="icon" onclick="flipCardBack('<%= item[i].id %>')" ><i class="fa-solid fa-rotate"></i></span>
                     </div>
                 </div>
                 <% } %>
@@ -114,6 +116,11 @@
         </div>
     </div>
     <!--End Section-->
+    <!--Start Footer-->
+    <div class="footer">
+        <p>&copy; 2026 Wortwuchs. All rights reserved </p>
+    </div>
+    <!--End Footer-->
 
     <!-- This code allows us to set the color of each displayed level according to the value of the difficulty -->
     <% if (locals.item) { %>
@@ -132,7 +139,12 @@
             }
             
         <% } %>
-    
+        function flipCard(id){
+            document.getElementById("card" + id).style.transform = "rotateY(180deg)";
+        }
+        function flipCardBack(id){
+            document.getElementById("card" + id).style.transform = "rotateY(0deg)";
+        }
     </script>
      <% } %>
 </body>

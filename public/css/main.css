@@ -2,9 +2,9 @@
 :root {
     --main-color : #244c67; /*315c58*/ /*dark Mode e2ede6*/
     --second-color : #299d82; /*56877c*/ /*dark Mode for cards 23312d*/
-    --background-color : #f6f8f5; /*f5f7f3*//*dark Mode 182321*/
-    --button-color : #ffaf46; /*dcece4*/ /*dark Mode 83b7a5 ---- #f2b84b*/
-    --hover-button-color : #ee9118;
+    --background-color : /*#f6f8f5*/ #fafffe; /*f5f7f3*//*dark Mode 182321*/
+    --button-color : #2196f3; /*dcece4*/ /*dark Mode 83b7a5 ---- #f2b84b*/
+    --hover-button-color : #0077b6;
 }
 /* End Variables */
 
@@ -16,10 +16,6 @@
 }
 body {
     font-family: "Open Sans", sans-serif;
-}
-
-.parent {
-    background-color : aqua;
 }
 .container {
     padding : 0px 15px;
@@ -50,16 +46,19 @@ body {
 /* End Global Rules */
 /* Start Header*/
 .header {
-    /*padding : 20px;*/
+    background-color: #ade8f4;
+    height: 60px;
+    box-shadow: 0px 3px 8px #aaa;
 }
 .header .container {
     display : flex;
     flex-direction: row;
     justify-content : space-between;
     align-items: center;
+    height: 100%;
 }
 .header .container .logo {
-    width: 60px;
+    width: 120px;
 }
 .header .container .account a {
     text-decoration : none;
@@ -75,7 +74,7 @@ body {
     position: relative;
 }
 .header .container .account a .home::after {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic); 
     content : "\f015";
     font-weight : 900;
     position: absolute;
@@ -89,7 +88,7 @@ body {
     position: relative;
 }
 .header .container .account a .log-out::after {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic); 
     content : "\f2f5";
     font-weight : 900;
     position: absolute;
@@ -100,9 +99,21 @@ body {
     color: var(--main-color);
 }
 /* End Header*/
+/* Start Description */
+.description {
+    text-align: center;
+    padding: 20px;
+}
+.description h1 {
+    color: var(--main-color);
+}
+.description p {
+    color: #838383;
+}
+/* End Description */
 /* Start Features */
 .features {
-    height : calc(100vh - 60px);
+    min-height : calc(100vh - 308px);
     background-color: var(--background-color);
 }
 .features .container {
@@ -129,6 +140,7 @@ body {
     background-color: #aaf5dc;
     text-align : center;
     border-radius: 15px;
+    margin-bottom: 10px;
 }
 .features .container .feat a {
     text-decoration: none;
@@ -150,8 +162,9 @@ body {
 
 /* Start my Vocabularies Section */
 .content {
-    min-height : calc(100vh - 60px);
+    min-height : calc(100vh - 133px);
     background-color: var(--background-color);
+    box-shadow: 0px 3px 8px #aaa inset;
 }
 .content .container {
     height : 100%;
@@ -181,7 +194,7 @@ body {
     position: relative;
 }
 .content .container .vocabulary-controls .search-box::before {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic);
     content : "\f002";
     font-weight : 900;
     position: absolute;
@@ -211,19 +224,19 @@ body {
 .content .container .vocabulary-controls .search-box span {
     padding: 6px;
     border-radius: 5px;
-    background-color: var(--button-color);
+    background-color: #dcece4;
     transition: 0.3s;
     border: 1px solid black;
     cursor: pointer;
 }
 .content .container .vocabulary-controls .search-box span:hover {
-    background-color: var(--hover-button-color);
+    background-color: #d4d4d4;
 }
 .content .container .vocabulary-controls .filter-box {
     position : relative;
 }
 .content .container .vocabulary-controls .filter-box::after {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic);
     content : "\f0b0";
     font-weight : 900;
     position: absolute;
@@ -240,12 +253,12 @@ body {
 .content .container .vocabulary-controls .filter-box input {
     padding: 5px 25px 5px 7px;
     border-radius: 5px;
-    background-color: var(--button-color);
+    background-color: #dcece4;
     transition: 0.3s;
     cursor: pointer;
 }
 .content .container .vocabulary-controls .filter-box input:hover {
-    background-color: var(--hover-button-color);
+    background-color: #d4d4d4;
 }  
 .content .container .vocabulary-controls .sort-box {
     padding : 5px;
@@ -264,14 +277,14 @@ body {
     width: 30px;
     height: 30px;
     font-size: 20px;
-    background-color: var(--button-color);
+    background-color: #dcece4;
     border-radius: 5px;
     cursor: pointer;
     outline: none;
     border: none;
 }
 .content .container .vocabulary-controls .sort-box .a-to-z form span::before {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic);
     content : "\f15d";
     font-weight : 900;
     position: absolute;
@@ -288,14 +301,14 @@ body {
     width: 30px;
     height: 30px;
     font-size: 20px;
-    background-color: var(--button-color);
+    background-color: #dcece4;
     border-radius: 5px;
     cursor: pointer;
     outline: none;
     border: none;
 }
 .content .container .vocabulary-controls .sort-box .z-to-a form span::after {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic);
     content : "\f15e";
     font-weight : 900;
     position: absolute;
@@ -306,17 +319,17 @@ body {
     font-size : larger;
 }
 .content .container .vocabulary-controls .sort-box .a-to-z:hover {
-    background-color: var(--hover-button-color);
+    background-color: #d4d4d4;
 }
 .content .container .vocabulary-controls .sort-box .z-to-a:hover {
-    background-color: var(--hover-button-color);
+    background-color: #d4d4d4;
 }
 .content .container a {
     text-decoration: none;
     margin-top: 30px;
 }
 .content .container a .add {
-    background-color: var(--main-color)/* #4b93ff*/;
+    background-color: var(--main-color);
     padding: 10px;
     padding-left: 30px;
     border-radius: 20px;
@@ -325,7 +338,7 @@ body {
     position: relative;
 }
 .content .container a .add::before {
-    font-family: var(--fa-family-classic); /*"Font Awesome 7 Free"*/
+    font-family: var(--fa-family-classic);
     content : "\2b";
     font-weight : 900;
     position: absolute;
@@ -337,7 +350,7 @@ body {
 }
 .content .container .empty-list {
     width: 100%;
-    height: calc(100vh - 200px);
+    height: calc(100vh - 270px);
     text-align: center;
 }
 .content .container .empty-list div {
@@ -365,7 +378,7 @@ body {
 .content .container .all-cards .card {
     width: 250px;
     height: 315px;
-    background: aqua;
+    background-color: #f0efeb;
     border-radius: 15px;
     transition: transform 0.8s;
     border: 1px solid black; 
@@ -406,7 +419,6 @@ body {
 }
 .content .container .all-cards .card .front-page .level span {
     color : white;
-    background-color: green;
     border-radius: 5px;
     padding: 3px 4px;
 }
@@ -465,12 +477,18 @@ body {
     justify-content: center;
     align-items: center;
 }
+.content .container .all-cards .card .back-page .icon {
+    font-size: 20px;
+    margin-right: 5px;
+    cursor: pointer;
+}
 /* End my Vocabularies Section */
 
 /* Start Modify page */
 .modify-content {
-    min-height : calc(100vh - 60px);
+    min-height : calc(100vh - 133px);
     background-color: var(--background-color);
+    box-shadow: 0px 3px 8px #aaa inset;
 }
 .modify-content .container {
     height : 100%;
@@ -490,7 +508,7 @@ body {
     margin:10px auto;
     width : 380px;
     height : 500px;
-    background-color: #d47f7f;
+    background-color: #eed4d4;
     border-radius: 15px;
     outline: 2px solid black ;
     padding: 20px;
@@ -550,9 +568,12 @@ body {
     padding: 5px;
     border-radius: 5px;
     font-weight: bold;
-    background-color: #2196f3;
+    background-color: var(--button-color);
     border: none;
     cursor: pointer;
+}
+.modify-content .container .data-box .data-card form .btn:hover {
+    background-color: var(--hover-button-color);
 }
 select option[value= "easy"] {
     background-color: green;
@@ -578,7 +599,7 @@ select option[value= "hard"] {
     height : 300px;
     padding : 10px;
     margin: auto;
-    background-color: #aaf5dc;
+    background-color: #ade8f4;
     text-align : center;
     border-radius: 15px;
     display: flex;
@@ -607,7 +628,7 @@ select option[value= "hard"] {
     margin:10px auto;
     width : 280px;
     height : 350px;
-    background-color: #d47f7f;
+    background-color: #eed4d4;
     border-radius: 15px;
     outline: 2px solid black ;
     padding: 20px;
@@ -643,9 +664,12 @@ select option[value= "hard"] {
     padding: 5px;
     border-radius: 5px;
     font-weight: bold;
-    background-color: #2196f3;
+    background-color: var(--button-color);
     border: none;
     cursor: pointer;
+}
+.content .container .review-box .review-card form .btn:hover {
+    background-color: var(--hover-button-color);
 }
 .content .container .review-box .review-card form span {
     display: block;
@@ -655,9 +679,10 @@ select option[value= "hard"] {
 /* End Review page */
 /* Start Dashboard page */
 .dashboard {
-    min-height : calc(100vh - 60px);
+    min-height : calc(100vh - 131px);
     background-color: var(--background-color);
     padding: 10px;
+    box-shadow: 0px 3px 8px #aaa inset;
 }
 .dashboard .container .overview-section {
     text-align: center;
@@ -666,10 +691,13 @@ select option[value= "hard"] {
 .dashboard .container .overview-section h2 {
     font-size: 40px;
     letter-spacing: 0.8px;
-    border: 3px solid black;
+    border: 3px solid white;
     width: fit-content;
     margin: 0 auto 30px ;
     padding: 10px 15px;
+    background-color: black;
+    outline: 3px solid black;
+    color: white;
 }
 .dashboard .container .overview-section .cards-wrapper {
     display: flex;
@@ -737,10 +765,13 @@ select option[value= "hard"] {
 .dashboard .container .vocabulary-difficulty h2 {
     font-size: 40px;
     letter-spacing: 0.8px;
-    border: 3px solid black;
+    border: 3px solid white;
     width: fit-content;
     margin: 0 auto 30px ;
     padding: 10px 15px;
+    background-color: black;
+    outline: 3px solid black;
+    color: white;
 }
 .dashboard .container .vocabulary-difficulty .levels {
     padding: 10px;
@@ -786,10 +817,13 @@ select option[value= "hard"] {
 .dashboard .container .upcoming-reviews h2 {
     font-size: 40px;
     letter-spacing: 0.8px;
-    border: 3px solid black;
+    border: 3px solid white;
     width: fit-content;
     margin: 0 auto 30px ;
     padding: 10px 15px;
+    background-color: black;
+    outline: 3px solid black;
+    color: white;
 }
 .dashboard .container .upcoming-reviews .reviews-wrapper {
     padding: 10px;
@@ -833,9 +867,10 @@ select option[value= "hard"] {
 .authentication {
     height: 100vh;
     width: 100%;
+    background-color: #011627;
 }
 .authentication .auth-container {
-    background-color: #299d82;
+    background-color: #e7ecef;
     height: 470px;
     width: 700px;
     position: relative;
@@ -846,6 +881,8 @@ select option[value= "hard"] {
     justify-content: space-between;
     align-items: center;
     perspective: 3000px;
+    outline: 5px solid #e7ecef;
+    border: 2px solid #aaa;
 }
 @media(max-width: 730px){
     .authentication {
@@ -908,9 +945,12 @@ select option[value= "hard"] {
     padding: 5px;
     margin-bottom: 5px;
     border-radius: 5px;
-    background-color: #2196f3;
+    background-color: var(--button-color);
     border: none;
     cursor: pointer;
+}
+.authentication .auth-container form .btn:hover {
+    background-color: var(--hover-button-color);
 }
 .authentication .auth-container form > span{
     font-size: 15px;
@@ -926,9 +966,12 @@ select option[value= "hard"] {
     padding: 5px;
     margin-top: 5px;
     border-radius: 5px;
-    background-color: #2196f3;
+    background-color: var(--button-color);
     border: none;
     cursor: pointer;
+}
+.authentication .auth-container form .google-btn:hover {
+    background-color: var(--hover-button-color);
 }
 .authentication .auth-container form p {
     font-size: 15px;
@@ -944,10 +987,11 @@ select option[value= "hard"] {
     left: 0;
     width: 50%;
     height: 100%;
-    background-color: #fc5c5c;
+    background-color: #f1f2f6;
     transform-style: preserve-3d;
     transition: transform 0.8s;
     transform-origin: 100% 50%;
+    box-shadow: 6px 0px 4px #cbc
 }
 @media(max-width: 730px){
     .authentication .auth-container .txt-page {
@@ -955,6 +999,7 @@ select option[value= "hard"] {
         width: 100%;
         height: 50%;
         transform-origin: 50% 100%;
+        box-shadow: 0px 6px 4px #cbc
     }
 }
 .authentication .auth-container .txt-page .register-face, .login-face {
@@ -994,4 +1039,47 @@ select option[value= "hard"] {
         transform: rotateX(180deg);;
     }
 }
+.authentication .auth-container .rings {
+    position: absolute;
+    width: 35px;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+}
+.authentication .auth-container .rings span {
+    width: 80%;
+    height: 3px;
+    background-color: black;
+}
+@media(max-width: 730px){
+    .authentication .auth-container .rings {
+        width: 100%;
+        height: 35px;
+        flex-direction: row;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+    }
+    .authentication .auth-container .rings span {
+        width: 3px;
+        height: 80%;
+        background-color: black;
+    }
+}
 /* End Authentication page */
+/* Start Footer section */
+.footer {
+    background-color: #191919;
+    min-height: 65px;
+    padding: 10px;
+    text-align: center;
+}
+.footer p {
+    color: #b9b9b9;
+    line-height: 1.3;
+}
+/* End Footer section */

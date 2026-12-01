@@ -311,10 +311,18 @@ app.post("/sort", async (req, res) => {
     
     if(value === "A-To-Z"){
         const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word ASC", [userID]);
-        res.render("my-vocabulary.ejs", {item: result.rows});
+        if(result.rows.length == 0) {
+            res.redirect("/my-vocabulary");
+        } else {
+            res.render("my-vocabulary.ejs", {item : result.rows});
+        }
     } else {
         const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY word DESC", [userID]);
-        res.render("my-vocabulary.ejs", {item: result.rows});
+        if(result.rows.length == 0) {
+            res.redirect("/my-vocabulary");
+        } else {
+            res.render("my-vocabulary.ejs", {item : result.rows});
+        }
     }
     
 });
@@ -376,7 +384,7 @@ app.post("/check", async (req, res) => {
 app.post("/register", async (req, res) => {
     const email = req.body.email;
     const password = req.body.password;
-    const confirmPassword = req.body.confirmPasswordassword;
+    const confirmPassword = req.body.confirmPassword;
     try{
         if(password === confirmPassword){
             const result = await db.query("SELECT * FROM users WHERE email = $1", [email]);
@@ -507,7 +515,6 @@ passport.use(
     "local", 
     new Strategy({usernameField: 'email'}, async function verify(email, password, cb){
         try {
-            console.log("the password is: " );
             const result = await db.query("SELECT * FROM users WHERE email = $1", [email]);
             if(result.rows.length === 0){
                 //user not found
