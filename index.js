@@ -30,6 +30,9 @@ let currentWord = "";
 let currentIndex = 0;
 let reviewType = "";
 let finishedReview ;
+let totalWords ;
+let cpt = 0;
+let wordChecked = false;
 
 app.use(session({
     secret:  process.env.SESSION_SECRET,
@@ -113,7 +116,7 @@ app.get("/review", async (req, res) => {
         } else {
             //This query allows us to retrieve all the due words that need to be reviewed and send it to remember the user.
             const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ", [userID]);
-            const totalWords = result.rows.length;        
+            totalWords = result.rows.length;        
             res.render("review.ejs", {total: totalWords});
         }
         
@@ -130,16 +133,16 @@ app.get("/scheduled-review", async (req, res) => {
         currentIndex = 0;
         reviewType = "scheduled";
         finishedReview = false;
-
+        
         //This query allows us to retrieve all the due words that need to be reviewed 
         const result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC", [userID]);
         if(result.rows.length === 0){
             res.render("review.ejs", {text: "You should learn at least one new word."});
         } else {
-            const totalWords = result.rows.length;
+            totalWords = result.rows.length;
             currentWord = result.rows[0].word;
-            
-            res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
+            cpt = 1;
+            res.render("review.ejs", {item: result.rows[0], total: totalWords, number: cpt});
         }
     } else {
         res.redirect("/");
@@ -160,9 +163,9 @@ app.get("/free-review", async (req, res) => {
         if(result.rows.length === 0){
             res.render("review.ejs", {text: "You should learn at least one new word."});
         } else {
-            const totalWords = result.rows.length;
+            totalWords = result.rows.length;
             currentWord = result.rows[0].word;
-            
+            cpt = 1;
             res.render("review.ejs", {item: result.rows[0], total: totalWords, number: currentIndex + 1});
         }
     } else {
@@ -201,9 +204,7 @@ app.get("/dashboard", async (req, res) => {
                     review2days : result_rev_2days.rows.length,
                     review3days: result_rev_3days.rows.length,
                 }
-            );
-            
-            
+            );    
         } else {
             res.render("dashboard.ejs", 
                 {
@@ -225,10 +226,14 @@ app.get("/dashboard", async (req, res) => {
 
 //////////// Log out route ////////////
 app.get("/logout", (req, res) => {
-    req.logout((err) => {
-        if(err) console.log(err);
+    if(req.isAuthenticated()){
+        req.logout((err) => {
+            if(err) console.log(err);
+            res.redirect("/");
+        });
+    } else {
         res.redirect("/");
-    });
+    }
 });
 
 //////////// this is going to be hit up when the user clicks on "Log in with Google" or "Sign up with Google" then you will get the Google sign in screen ////////////
@@ -329,15 +334,17 @@ app.post("/sort", async (req, res) => {
 
 //////////// to check the answer and update words level difficulty  ////////////
 app.post("/check", async (req, res) => {
-    //to check if the user finished the review or not.
-    if(!finishedReview){
+
         const userID = req.user.id; // related to the authentication part to select the due words according to the user.
         const answer = req.body.answer;
         let correct ;
+        let currentVocabulary;
         // check answer in case of the user starts scheduled review. 
         if(reviewType === "scheduled"){
+            wordChecked = true;
             const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND word = $2", [userID, currentWord]);
             const currentWordId = response.rows[0].id;
+            currentVocabulary = response.rows[0];
             //Save review results. 
             if(answer.toLowerCase() === response.rows[0].meaning.toLocaleLowerCase()){
                 correct= "true";
@@ -351,9 +358,29 @@ app.post("/check", async (req, res) => {
             const daysInterval = getReviewInterval(updatedLevel);
             if(daysInterval!= null){
                 await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = CURRENT_TIMESTAMP + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [updatedLevel, daysInterval, currentWordId, userID]);
+            } else {
+                switch (currentVocabulary.difficulty) {
+                    case "easy" : 
+                        await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = CURRENT_TIMESTAMP + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [currentVocabulary.difficulty, 10, currentWordId, userID]);
+                        break;
+                    case "medium" : 
+                        await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = CURRENT_TIMESTAMP + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [currentVocabulary.difficulty, 5, currentWordId, userID]);
+                        break;
+                    case "hard" : 
+                        await db.query("UPDATE vocabulary_words SET difficulty = $1, next_review_at = CURRENT_TIMESTAMP + ($2 * interval '1 days') WHERE id = $3 AND user_id = $4", [currentVocabulary.difficulty, 2, currentWordId, userID]);
+                        break;
+                }
+            }
+        } else {
+            const response = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND word = $2 ORDER BY id ASC ", [userID, currentWord]);
+            currentVocabulary = response.rows[0] ;
+            if(answer.toLowerCase() === response.rows[0].meaning.toLocaleLowerCase()){
+                correct= "true";
+            } else {
+                correct= "false";
             }
         }
-
+        
         //This condition allows us to know which type of review the user practice, so that we know which vocabulary list we get it.  
         let result = [];
         if(reviewType === "scheduled"){
@@ -361,20 +388,67 @@ app.post("/check", async (req, res) => {
         } else {
             result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC ", [userID]);
         }
-        const totalWords = result.rows.length;
-        const allVocabulary = result.rows;
-
-        //// get the index of the current word.
-        currentIndex = allVocabulary.findIndex((item) => item.word == currentWord);
-        const nextIndex = currentIndex + 1;
         
-        if(nextIndex < allVocabulary.length){
-            currentWord = allVocabulary[nextIndex].word;
-            res.render("review.ejs", {item: allVocabulary[nextIndex], total: totalWords, number: nextIndex + 1});
+        if(correct === "true"){
+            res.render("review.ejs", {item: currentVocabulary, total: totalWords, number: cpt, isCorrect: "true", userAnswer: answer});
         } else {
-            finishedReview = "true";
-            res.render("review.ejs", {item: "You have finished the review session!", end : true});
+            res.render("review.ejs", {item: currentVocabulary, total: totalWords, number: cpt, isCorrect: "false", trueAnswer: currentVocabulary.meaning, userAnswer: answer});
         }
+});
+
+//////////// Retrieve the next word ////////////
+app.post("/next", async (req, res) => {
+    //to check if the user finished the review or not.
+    if(!finishedReview){
+        const userID = req.user.id; // related to the authentication part to select the due words according to the user.
+        //This condition allows us to know which type of review the user practice, so that we know which vocabulary list we get it.  
+        let result = [];
+        if(reviewType === "scheduled"){
+            if(wordChecked){
+                wordChecked = false;
+                result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC ", [userID]);
+                const restDueWords = result.rows.length;
+                
+                if(restDueWords === 0 || cpt + 1 > totalWords){
+                    finishedReview = "true";
+                    res.render("review.ejs", {item: "You have finished the review session!", end : true});
+                } else {
+                    currentWord = result.rows[0].word;
+                    currentIndex = 0;
+                    cpt++;
+                    res.render("review.ejs", {item: result.rows[0], total: totalWords, number: cpt});
+                }
+            } else {
+                result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 AND next_review_at < DATE_TRUNC('day', CURRENT_TIMESTAMP) + interval '1 day' ORDER BY next_review_at ASC ", [userID]);
+                const restDueWords = result.rows.length;
+                const nextIndex = currentIndex + 1;
+                
+                if(nextIndex < restDueWords && cpt + 1 <= totalWords){
+                    currentIndex = nextIndex;
+                    currentWord = result.rows[currentIndex].word;
+                    cpt++;
+                    res.render("review.ejs", {item: result.rows[currentIndex], total: totalWords, number: cpt});
+                } else {
+                    finishedReview = "true";
+                    res.render("review.ejs", {item: "You have finished the review session!", end : true});
+                }
+            }
+        } else {
+            result = await db.query("SELECT * FROM vocabulary_words WHERE user_id = $1 ORDER BY id ASC ", [userID]);
+            const allVocabulary = result.rows;
+            currentIndex = allVocabulary.findIndex((item) => item.word == currentWord);
+            const nextIndex = currentIndex + 1;
+            
+            if(nextIndex < allVocabulary.length){
+                currentWord = result.rows[nextIndex].word;
+                currentIndex = nextIndex;
+                cpt ++;
+                res.render("review.ejs", {item: result.rows[nextIndex], total: totalWords, number: cpt});
+            } else {
+                finishedReview = "true";
+                res.render("review.ejs", {item: "You have finished the review session!", end : true});
+            }
+        }        
     } else {
         res.redirect("/review");
     }
@@ -426,7 +500,6 @@ async function calculateDifficulty(currentWordId){
     if(result.rows.length < 5){
         return null;
     } else {
-        
         let correctAnswers = 0 ;
         for(let i=0; i < result.rows.length; i++){
             if(result.rows[i].result){
@@ -554,7 +627,6 @@ passport.use(
             const result = await db.query("SELECT * FROM users WHERE email = $1", [profile.email]);
             if(result.rows.length === 0){
                 const newUser = await db.query("INSERT INTO users (email, password) VALUES ($1, $2) RETURNING *", [profile.email, "google"]);
-                console.log("the user id is: ", newUser.rows[0]);
                 cb(null, newUser.rows[0]);
             } else {
                 // already existing user

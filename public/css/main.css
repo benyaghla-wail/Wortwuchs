@@ -1,9 +1,9 @@
 /* Start Variables */
 :root {
-    --main-color : #244c67; /*315c58*/ /*dark Mode e2ede6*/
-    --second-color : #299d82; /*56877c*/ /*dark Mode for cards 23312d*/
-    --background-color : /*#f6f8f5*/ #fafffe; /*f5f7f3*//*dark Mode 182321*/
-    --button-color : #2196f3; /*dcece4*/ /*dark Mode 83b7a5 ---- #f2b84b*/
+    --main-color : #244c67;  
+    --second-color : #299d82;  
+    --background-color : #fafffe;  
+    --button-color : #2196f3; 
     --hover-button-color : #0077b6;
 }
 /* End Variables */
@@ -113,7 +113,7 @@ body {
 /* End Description */
 /* Start Features */
 .features {
-    min-height : calc(100vh - 308px);
+    min-height : calc(100vh - 287px);
     background-color: var(--background-color);
 }
 .features .container {
@@ -357,7 +357,7 @@ body {
     letter-spacing: 0.6px;
     font-size: 65px;
     margin-top: 90px;
-    color: #b7abab; /*#838383*/
+    color: #b7abab;
 }
 .content .container .all-cards {
     width: 100%;
@@ -584,7 +584,6 @@ select option[value= "medium"] {
 select option[value= "hard"] {
     background-color: red;
 }
-
 /* End Modify page */
 
 /* Start Review page */
@@ -633,15 +632,15 @@ select option[value= "hard"] {
     outline: 2px solid black ;
     padding: 20px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     flex-direction: column;
 }
 .content .container .review-box .review-card form {
-    height: 80%;
     text-align: center;
+    position: relative;
 }
 .content .container .review-box .review-card form .txt {
-    margin-bottom: 50px;
+    margin-bottom: 60px;
 }
 .content .container .review-box .review-card form .txt h2 {
     font-size: 22px;
@@ -658,6 +657,14 @@ select option[value= "hard"] {
     border-radius: 5px;
     caret-color: Black; 
 }
+.content .container .review-box .review-card form .txt span {
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    color: green;
+}
 .content .container .review-box .review-card form .btn {
     width: 50%;
     font-size: 20px;
@@ -667,14 +674,16 @@ select option[value= "hard"] {
     background-color: var(--button-color);
     border: none;
     cursor: pointer;
+    margin-bottom: 10px;
 }
 .content .container .review-box .review-card form .btn:hover {
     background-color: var(--hover-button-color);
 }
-.content .container .review-box .review-card form span {
+.content .container .review-box .review-card > span {
     display: block;
-    margin-top: 60px;
+    margin-top: 40px;
     font-size: 13px;
+    text-align: center;
 }
 /* End Review page */
 /* Start Dashboard page */
@@ -710,7 +719,6 @@ select option[value= "hard"] {
         flex-direction: column;
     }
 }
-
 .dashboard .container .overview-section .cards-wrapper .stat-card {
     width: 310px;
     height: 200px;
@@ -828,8 +836,7 @@ select option[value= "hard"] {
 .dashboard .container .upcoming-reviews .reviews-wrapper {
     padding: 10px;
     width: 500px;
-    margin: auto;
-    
+    margin: auto;    
 }
 @media(max-width: 568px){
     .dashboard .container .upcoming-reviews .reviews-wrapper {
@@ -841,7 +848,6 @@ select option[value= "hard"] {
     justify-content: space-between;
     align-items: center;
 }
-
 .dashboard .container .upcoming-reviews .reviews-wrapper .review-box:not(:last-child) {
     border-bottom: 1px solid black;
     margin-bottom: 20px;
@@ -909,12 +915,18 @@ select option[value= "hard"] {
         width: 100%
     }
 }
+.authentication .auth-container .logo-container {
+    text-align: center;
+    padding-top: 10px;
+}
+.authentication .auth-container .logo-container img {
+    width: 180px;
+}
 .authentication .auth-container form {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    height: 100%;
 }
 .authentication .auth-container form .data-box {
     font-size: 20px;

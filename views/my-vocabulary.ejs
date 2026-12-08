@@ -20,7 +20,7 @@
     <!--Start Header-->
     <div class="header">
         <div class="container"> 
-            <img class="logo" src="images/logo.png" alt="">
+            <img class="logo" src="/images/logo.png" alt="">
             <div class="account"> 
                 <a href="/home"> 
                     <span class="home">Home</span> 
@@ -67,6 +67,7 @@
                     <span>Sort</span>
                 </div>
             </div>
+            
             <a href="/new"><span class="add">Add a new Word</span></a>
             
             <% if(locals.text){ %>
@@ -92,7 +93,6 @@
                         </div>
                         
                         <div class="others">
-                            <!-- <span> Date </span> i have deleted this span, because i think that the date it's not important here! -->
                             <div class="action-buttons">
                                 <form action="/new/<%= item[i].id %>" method="get">
                                     <!-- I can't use "this.form.submit" because span doesn't have a form property ;

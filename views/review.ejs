@@ -53,16 +53,26 @@
                             <h2><%= item %></h2>
                             <% } else { %>
                             <h2 class="word"><%= item.word %></h2>
-                            <input type="text" name="answer" class="answer" placeholder="It's meaning!" id="" required>
+                            <input type="text" name="answer" class="answer" placeholder="It's meaning!" value="<%= locals.userAnswer %>" id="" required>
+                                <% if(locals.isCorrect === "false"){ %>
+                                    <span> <%= locals.trueAnswer %> </span>
+                                <% } %>
                             <% } %>
                         </div>
-                        <% if(locals.end) { %>
-                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Finish" >
-                        <% } else { %>
-                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Check">
-                        <span><%= locals.number %> from <%= locals.total %></span>
+                        <% if(!locals.end) { %>
+                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Check" >
                         <% } %>
                     </form>
+                    <% if(!locals.end) { %>
+                    <form action="/next" method="post" id="nextForm">
+                        <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Next">
+                    </form>
+                    <span><%= locals.number %> from <%= locals.total %></span>
+                    <% } else { %>
+                        <form action="/next" method="post" id="nextForm">
+                            <input type="button" onclick="this.form.requestSubmit()" class="btn" value="Finish">
+                        </form>
+                    <% } %>
                 </div>
                 <% } else { %>
                 <div class="box">
@@ -85,5 +95,16 @@
         <p>&copy; 2026 Wortwuchs. All rights reserved </p>
     </div>
     <!--End Footer-->
+    <script>
+        <% if(locals.isCorrect) { %>
+            document.querySelector("input[value='Check']").setAttribute("disabled", true);
+            document.querySelector("input[value='Check']").style.cursor = "not-allowed";
+            <% if(locals.isCorrect === "true") { %>
+                document.querySelector(".content .container .review-box .review-card form .txt .answer").style.backgroundColor = "#1ce21c";
+            <% } else { %>
+                document.querySelector(".content .container .review-box .review-card form .txt .answer").style.backgroundColor = "red";
+            <% } %>
+        <% } %>
+    </script>
 </body>
 </html> 

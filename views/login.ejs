@@ -20,6 +20,9 @@
     <div class="authentication">
         <div class="auth-container">
                 <div class="login">
+                    <div class="logo-container">
+                        <img src="/images/logo.png" alt="">
+                    </div>
                     <form action="/login" method="post">
                         <div class="data-box">
                             <label for="">Email</label>
@@ -28,7 +31,7 @@
                             <input type="password" name="password" id="">
                         </div>
                         <input class="btn" type="button" onclick="this.form.requestSubmit()" value="Log in">
-                        <!-- <span>Or</span> -->
+                        <span>Or</span>
                         <a href="/auth/google">
                             <input class="google-btn" type="button" value="Log in with Google">
                         </a>
@@ -36,6 +39,9 @@
                     </form>
                 </div>
                 <div class="register">
+                    <div class="logo-container">
+                        <img src="/images/logo.png" alt="">
+                    </div>
                     <form action="/register" method="post">
                         <div class="data-box">
                             <label for="">Email</label>
