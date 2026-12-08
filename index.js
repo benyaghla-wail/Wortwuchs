@@ -279,7 +279,7 @@ app.post("/delete/:deletedItemId", async (req, res) => {
     const userID = req.user.id; //related to the authentication part, specifically deleting a word associated with a particular user.
     const deletedItemId = req.params.deletedItemId ;
     
-    await db.query("DELETE FROM vocabulary_words WHERE id = $1 AND user_id", [deletedItemId, userID]); 
+    await db.query("DELETE FROM vocabulary_words WHERE id = $1 AND user_id = $2", [deletedItemId, userID]); 
     res.redirect("/my-vocabulary");
 });
 
